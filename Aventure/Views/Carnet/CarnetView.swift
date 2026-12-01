@@ -1,18 +1,33 @@
-//
-//  CarnetView.swift
-//  Aventure
-//
-//  Created by Apprenant 109 on 01/12/2026.
-//
-
 import SwiftUI
 import MapKit
 
 struct CarnetView: View {
     var body: some View {
-        Map {
-            ForEach(exemplesSouvenirs) { souvenir in
-                Marker(souvenir.titre, coordinate: souvenir.coordonnee)
+        NavigationStack {
+            Map {
+                ForEach(exemplesSouvenirs) { souvenir in
+                    Annotation(souvenir.titre, coordinate: souvenir.coordonnee) {
+                        NavigationLink {
+                            // La page qui s'ouvre
+                            ScrollView {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Image(souvenir.photo)
+                                        .resizable()
+                                        .scaledToFit()
+                                    Text(souvenir.ville)
+                                    Text(souvenir.description)
+                                }
+                                .padding()
+                            }
+                            .navigationTitle(souvenir.titre)
+                        } label: {
+                            // L'icône sur la carte
+                            Image(systemName: souvenir.icone)
+                                .padding(10)
+                                .background(.white, in: Circle())
+                        }
+                    }
+                }
             }
         }
     }
