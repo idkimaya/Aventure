@@ -1,0 +1,142 @@
+//
+//  QueteDuJourView.swift
+//  Aventure
+//
+//  Page parent du parcours Quête : la quête spatiale et la quête cognitive
+//  de la semaine. On en choisit une, puis « Démarrer le glitch ».
+//
+
+import SwiftUI
+import SwiftData
+
+struct QueteDuJourView: View {
+    @Environment(\.modelContext) private var contexte
+    @Query private var quetes: [Quete]
+    @Query private var aventuriers: [Aventurier]
+
+    // La quête choisie (entourée en vert)
+    @State private var queteChoisie: Quete?
+
+    // Le profil de l'utilisateur (il n'y en a qu'un)
+    private var aventurier: Aventurier? { aventuriers.first }
+
+    // Les 2 quêtes de la semaine = celles du niveau de l'aventurier
+    private var quetesDeLaSemaine: [Quete] {
+        let niveau = aventurier?.niveau ?? 1
+        let duNiveau = quetes.filter { $0.niveau == niveau }
+        // la spatiale à gauche, la cognitive à droite
+        return duNiveau.sorted { $0.type == .spatiale && $1.type == .cognitive }
+    }
+
+    // La date du jour, ex : « [ mercredi 2 déc. ] »
+    private var dateDuJour: String {
+        Date.now.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)
+            .locale(Locale(identifier: "fr_FR")))
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    enTete
+                    if let aventurier { barreProfil(aventurier) }
+                    cartes
+                    messageRenouvellement
+                    boutonDemarrer
+                }
+                .padding(20)
+            }
+            .background(Color("fondGlitch"))
+            .navigationDestination(for: Quete.self) { quete in
+                // L'écran Détail arrive à l'étape suivante
+                Text("Détail de « \(quete.titre) » (bientôt)")
+            }
+        }
+        .task { remplirSiVide() }
+    }
+
+    // MARK: - Les morceaux de la page
+
+    private var enTete: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("[ \(dateDuJour) ]")
+                .font(.footnote.monospaced())
+                .foregroundStyle(Color("menthe"))
+            Text("Quête du jour")
+                .font(.largeTitle.bold())
+                .foregroundStyle(.white)
+            Text("Une quête spatiale et une quête cognitive par semaine. Choisis celle qui t'appelle.")
+                .foregroundStyle(.white.opacity(0.7))
+        }
+    }
+
+    private func barreProfil(_ aventurier: Aventurier) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Niveau \(aventurier.niveau) · \(aventurier.rang)")
+                    .foregroundStyle(.white)
+                Spacer()
+                Text("\(aventurier.aventures) aventures")
+                    .foregroundStyle(Color("menthe"))
+            }
+            .font(.subheadline)
+
+            ProgressView(value: aventurier.progression)
+                .tint(Color("menthe"))
+        }
+        .padding(14)
+        .background(Color("carteGlitch"), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var cartes: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach(quetesDeLaSemaine) { quete in
+                CarteQueteView(quete: quete, estSelectionnee: quete == queteChoisie)
+                    .onTapGesture { queteChoisie = quete }
+            }
+        }
+    }
+
+    private var messageRenouvellement: some View {
+        Label("Les quêtes se renouvellent lundi.", systemImage: "lock")
+            .font(.subheadline)
+            .foregroundStyle(.white.opacity(0.7))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [4]))
+            }
+    }
+
+    private var boutonDemarrer: some View {
+        NavigationLink(value: queteChoisie) {
+            Text("Démarrer le glitch")
+                .font(.headline)
+                .foregroundStyle(Color("fondGlitch"))
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color("menthe"), in: Capsule())
+        }
+        // Grisé tant qu'aucune quête n'est choisie
+        .disabled(queteChoisie == nil)
+        .opacity(queteChoisie == nil ? 0.4 : 1)
+    }
+
+    // MARK: - Données
+
+    // Au premier lancement, la base est vide : on y met les quêtes et le profil d'exemple
+    private func remplirSiVide() {
+        if quetes.isEmpty {
+            for quete in Quete.exemples() { contexte.insert(quete) }
+        }
+        if aventuriers.isEmpty {
+            contexte.insert(Aventurier.exemple())
+        }
+    }
+}
+
+#Preview {
+    QueteDuJourView()
+        .modelContainer(for: [Quete.self, Aventurier.self], inMemory: true)
+}

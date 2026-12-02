@@ -13,6 +13,6 @@ struct AventureApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-        } .modelContainer(for: [Quete.self, Aventurier.self])
+        }.modelContainer(for: [Quete.self, Aventurier.self])
     }
 }
