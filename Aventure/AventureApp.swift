@@ -6,12 +6,13 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct AventureApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-        }
+        } .modelContainer(for: [Quete.self, Aventurier.self])
     }
 }
