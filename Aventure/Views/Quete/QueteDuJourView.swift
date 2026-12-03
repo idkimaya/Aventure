@@ -47,11 +47,15 @@ struct QueteDuJourView: View {
                 .padding(20)
             }
             .background(Color("fondGlitch"))
+            // Le titre sert au bouton retour de l'écran Détail (« ‹ Quête du jour »),
+            // mais la barre du haut reste cachée sur cette page
+            .navigationTitle("Quête du jour")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Quete.self) { quete in
-                // L'écran Détail arrive à l'étape suivante
-                Text("Détail de « \(quete.titre) » (bientôt)")
+                QueteDetailView(quete: quete)
             }
         }
+        .tint(Color("menthe"))  // bouton retour en vert menthe
         .task { remplirSiVide() }
     }
 
