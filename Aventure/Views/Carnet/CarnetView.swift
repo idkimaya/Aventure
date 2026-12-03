@@ -1,32 +1,20 @@
 import SwiftUI
 import MapKit
+import SwiftData
 
 struct CarnetView: View {
+    // Les souvenirs enregistrés avec SwiftData (se mettent à jour tout seuls)
+    @Query(sort: \Souvenir.date, order: .reverse) private var souvenirs: [Souvenir]
+
     var body: some View {
         NavigationStack {
             Map() {
-                ForEach(exemplesSouvenirs) { souvenir in
+                ForEach(souvenirs) { souvenir in
                     Annotation(souvenir.titre, coordinate: souvenir.coordonnee) {
                         NavigationLink {
-                            // La page qui s'ouvre
-                            ScrollView {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    Image(souvenir.photo)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                                    Text(souvenir.titre)
-                                        .font(.largeTitle.bold())
-                                        .foregroundStyle(.white)
-                                    Text("\(souvenir.ville) · \(souvenir.date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "fr_FR"))))")
-                                        .font(.subheadline.bold())
-                                        .foregroundStyle(.menthe)
-                                    Text(souvenir.description)
-                                        .foregroundStyle(.white)
-                                }
-                                .padding()
-                            }
-                            .background(.fondGlitch)
+                            // La page du souvenir : la même que « Compléter un souvenir »,
+                            // donc le texte est modifiable et enregistré tout seul
+                            CompleterSouvenirView(souvenir: souvenir)
                         } label: {
                             // La photo en miniature et le nom sur la carte (comme l'app Photos)
                             VStack(spacing: 4) {
@@ -60,4 +48,5 @@ struct CarnetView: View {
 
 #Preview {
     CarnetView()
+        .modelContainer(Souvenir.apercu)
 }
