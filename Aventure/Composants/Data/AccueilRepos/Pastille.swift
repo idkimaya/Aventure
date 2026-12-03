@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-struct Pastille: View {
+struct Pastille2: View {
     var icone: String = ""    // nom d'un SF Symbol (facultatif)
     let texte: String
 
@@ -31,8 +31,8 @@ struct Pastille: View {
 
 #Preview {
     HStack {
-        Pastille(texte: "3 / 3 quêtes")
-        Pastille(icone: "clock", texte: "Retour demain 9 h")
+        Pastille2(texte: "3 / 3 quêtes")
+        Pastille2(icone: "clock", texte: "Retour demain 9 h")
     }
     .padding()
     .background(.fondGlitch)

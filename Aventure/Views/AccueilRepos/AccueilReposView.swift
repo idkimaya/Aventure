@@ -44,7 +44,7 @@ struct AccueilReposView: View {
                 // Niveau 3 : les infos pratiques, regroupées sur une ligne, même style
                 HStack(spacing: 8) {
                     // Écrit en dur : à relier au nombre de quêtes faites aujourd'hui
-                    Pastille(texte: "3 / 3 quêtes")
+                    Pastille2(texte: "3 / 3 quêtes")
 
                     // ⚠️ Écrit en dur pour la maquette : à remplacer par un COMPTE À REBOURS
                     // (ex. « Retour dans 14 h 20 »), calculé à partir d'autres variables :
@@ -53,7 +53,7 @@ struct AccueilReposView: View {
                     //  - le nombre de quêtes faites aujourd'hui (l'écran de repos s'affiche après la 3e).
                     // Temps restant = heure de déblocage - heure actuelle.
                     // En SwiftUI : Text(timerInterval: .now...deblocage) ou une TimelineView.
-                    Pastille(texte: "Retour demain 9 h")
+                    Pastille2(texte: "Retour demain 9 h")
                 }
             }
 
