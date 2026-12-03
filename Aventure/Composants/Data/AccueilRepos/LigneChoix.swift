@@ -40,7 +40,7 @@ struct LigneChoix: View {
 #Preview {
     VStack {
         LigneChoix(titre: "Revoir mes souvenirs", photos: ["photoBoulangerie", "photoBanc", "photoChat"])
-        LigneChoix(titre: "Écrire dans un souvenir", icone: "square.and.pencil")
+        LigneChoix(titre: "Compléter un souvenir", icone: "square.and.pencil")
     }
     .background(.carteGlitch)
 }
