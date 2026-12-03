@@ -70,17 +70,18 @@ struct AventurierView: View {
 
                     VStack(spacing: 0) {
                         NavigationLink {
-                            Text("Mes préférences")   
+                            PreferenceView()
                         } label: {
-                            LigneReglage(icone: "heart", titre: "Mes préférences")
+                            ReglageIconView(icone: "heart", titre: "Mes préférences")
                         }
 
                         Divider().overlay(Color.white.opacity(0.1))
 
                         NavigationLink {
-                            Text("Ma zone de jeu")
+                            Text("Classement et récompences")
                         } label: {
-                            LigneReglage(icone: "mappin.and.ellipse", titre: "Ma zone de jeu", valeur: "2 km")
+                            
+                            ReglageIconView(icone: "trophy", titre: "Classement et récompences")
                         }
 
                         Divider().overlay(Color.white.opacity(0.1))
@@ -88,7 +89,7 @@ struct AventurierView: View {
                         NavigationLink {
                             Text("Réglages et confidentialité")
                         } label: {
-                            LigneReglage(icone: "shield", titre: "Réglages et confidentialité")
+                            ReglageIconView(icone: "shield", titre: "Réglages et confidentialité")
                         }
                     }
                     .buttonStyle(.plain)
@@ -103,37 +104,6 @@ struct AventurierView: View {
     }
 }
 
-
-struct LigneReglage: View {
-    let icone: String
-    let titre: String
-    var valeur: String? = nil    // optionnelle le "2 km" n'existe que sur une ligne
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: icone)
-                .foregroundStyle(Color.menthe)
-                .frame(width: 36, height: 36)
-                .background(Color.fondGlitch.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
-
-            Text(titre)
-                .foregroundStyle(.white)
-
-            Spacer()
-
-            if let valeur {
-                Text(valeur)
-                    .foregroundStyle(.gray)
-            }
-
-            Image(systemName: "chevron.right")
-                .font(.footnote)
-                .foregroundStyle(.gray)
-        }
-        .padding(14)
-        .contentShape(Rectangle())
-    }
-}
 
 #Preview {
     AventurierView()

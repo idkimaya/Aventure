@@ -1,11 +1,11 @@
-////
-////  StatCarteView.swift
-////  Aventure
-////
-////  Created by apprenant84 on 02/12/2026.
-////
 //
 //  StatCarteView.swift
+//  Aventure
+//
+//  Created by apprenant84 on 02/12/2026.
+//
+
+
 
 import SwiftUI
 
