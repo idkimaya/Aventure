@@ -37,14 +37,14 @@ struct AccueilReposView: View {
                         .font(.system(size: 32, weight: .semibold))
                         .foregroundStyle(.white)
 
-                    Text("Il aime la nouveauté, mais il a aussi besoin de repères.")
+                    Text("Ton cerveau aime 20 % de nouveauté et 80 % de repères. Ta part de nouveauté est faite : laisse le sommeil garder tes souvenirs.")
                         .foregroundStyle(.white.opacity(0.6))
                 }
 
                 // Niveau 3 : les infos pratiques, regroupées sur une ligne, même style
                 HStack(spacing: 8) {
                     // Écrit en dur : à relier au nombre de quêtes faites aujourd'hui
-                    Pastille2(texte: "3 / 3 quêtes")
+                    Pastille2(texte: "2 / 2 quêtes")
 
                     // ⚠️ Écrit en dur pour la maquette : à remplacer par un COMPTE À REBOURS
                     // (ex. « Retour dans 14 h 20 »), calculé à partir d'autres variables :
