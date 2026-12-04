@@ -9,6 +9,12 @@
 import SwiftUI
 import SwiftData
 
+// Les écrans du parcours Quête, dans l'ordre où on les ouvre
+enum EtapeQuete: Hashable {
+    case detail(Quete)
+    case exploration(Quete)
+}
+
 struct QueteDuJourView: View {
     @Environment(\.modelContext) private var contexte
     @Query private var quetes: [Quete]
@@ -16,6 +22,10 @@ struct QueteDuJourView: View {
 
     // La quête choisie (entourée en vert)
     @State private var queteChoisie: Quete?
+
+    // La liste des écrans ouverts par-dessus cette page.
+    // La vider = revenir directement ici (ex : « Abandonner »).
+    @State private var chemin: [EtapeQuete] = []
 
     // Le profil de l'utilisateur (il n'y en a qu'un)
     private var aventurier: Aventurier? { aventuriers.first }
@@ -35,7 +45,7 @@ struct QueteDuJourView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $chemin) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     enTete
@@ -51,8 +61,13 @@ struct QueteDuJourView: View {
             // mais la barre du haut reste cachée sur cette page
             .navigationTitle("Quête du jour")
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Quete.self) { quete in
-                QueteDetailView(quete: quete)
+            .navigationDestination(for: EtapeQuete.self) { etape in
+                switch etape {
+                case .detail(let quete):
+                    QueteDetailView(quete: quete, chemin: $chemin)
+                case .exploration(let quete):
+                    ExplorationView(quete: quete, chemin: $chemin)
+                }
             }
         }
         .tint(Color("menthe"))  // bouton retour en vert menthe
@@ -114,7 +129,9 @@ struct QueteDuJourView: View {
     }
 
     private var boutonDemarrer: some View {
-        NavigationLink(value: queteChoisie) {
+        Button {
+            if let queteChoisie { chemin.append(.detail(queteChoisie)) }
+        } label: {
             Text("Démarrer le glitch")
                 .font(.headline)
                 .foregroundStyle(Color("fondGlitch"))
