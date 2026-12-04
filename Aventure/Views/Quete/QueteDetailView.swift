@@ -12,6 +12,9 @@ import SwiftData
 struct QueteDetailView: View {
     let quete: Quete
 
+    // Les écrans ouverts (vient de QueteDuJourView)
+    @Binding var chemin: [EtapeQuete]
+
     // Pour revenir en arrière avec « Pas maintenant »
     @Environment(\.dismiss) private var retour
 
@@ -39,14 +42,14 @@ struct QueteDetailView: View {
     // Les 3 petites pastilles : durée, déplacement, énergie
     private var infos: some View {
         HStack(spacing: 8) {
-            Pastille {
+            PastilleQuete {
                 Label("\(quete.duree) min", systemImage: "timer")
             }
-            Pastille {
+            PastilleQuete {
                 Label(quete.deplacement,
                       systemImage: quete.deplacement == "À pied" ? "figure.walk" : "house")
             }
-            Pastille {
+            PastilleQuete {
                 HStack(spacing: 6) {
                     Text("Énergie")
                     // 4 petites barres : celles de l'énergie sont remplies
@@ -82,20 +85,13 @@ struct QueteDetailView: View {
     // « Pourquoi c'est bien » et « Ce qu'il te faut » s'ouvrent au toucher
     private var sectionsRepliables: some View {
         VStack(spacing: 0) {
-            DisclosureGroup {
+            SectionRepliableQuete(titre: "Pourquoi c'est bien", icone: "sparkles") {
                 Text(quete.bienfaits)
-                    .foregroundStyle(.white.opacity(0.8))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-            } label: {
-                Label("Pourquoi c'est bien", systemImage: "sparkles")
-                    .foregroundStyle(.white)
             }
-            .padding(14)
 
             Divider().overlay(.white.opacity(0.1))
 
-            DisclosureGroup {
+            SectionRepliableQuete(titre: "Ce qu'il te faut", icone: "backpack") {
                 VStack(alignment: .leading, spacing: 6) {
                     if quete.materiel.isEmpty {
                         Text("Rien, juste toi.")
@@ -105,16 +101,8 @@ struct QueteDetailView: View {
                         }
                     }
                 }
-                .foregroundStyle(.white.opacity(0.8))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
-            } label: {
-                Label("Ce qu'il te faut", systemImage: "backpack")
-                    .foregroundStyle(.white)
             }
-            .padding(14)
         }
-        .tint(Color("menthe"))
         .background(Color("carteGlitch"), in: RoundedRectangle(cornerRadius: 16))
     }
 
@@ -138,9 +126,8 @@ struct QueteDetailView: View {
 
     private var boutons: some View {
         VStack(spacing: 12) {
-            NavigationLink {
-                // L'écran « En exploration » arrive à l'étape suivante
-                Text("En exploration (bientôt)")
+            Button {
+                chemin.append(.exploration(quete))
             } label: {
                 Text("Je relève le défi")
                     .font(.headline)
@@ -167,8 +154,45 @@ struct QueteDetailView: View {
     }
 }
 
+// Une section qui s'ouvre et se ferme quand on touche son titre
+private struct SectionRepliableQuete<Contenu: View>: View {
+    let titre: String
+    let icone: String
+    @ViewBuilder let contenu: Contenu
+
+    @State private var estOuverte = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { estOuverte.toggle() }
+            } label: {
+                HStack {
+                    Label(titre, systemImage: icone)
+                        .foregroundStyle(.white)
+                    Spacer()
+                    // La flèche tourne vers le bas quand c'est ouvert
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Color("menthe"))
+                        .rotationEffect(.degrees(estOuverte ? 90 : 0))
+                }
+                .contentShape(Rectangle())  // toute la ligne est cliquable
+            }
+            .buttonStyle(.plain)
+
+            if estOuverte {
+                contenu
+                    .foregroundStyle(.white.opacity(0.8))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 10)
+            }
+        }
+        .padding(14)
+    }
+}
+
 // Une petite pastille arrondie (durée, déplacement, énergie)
-private struct Pastille<Contenu: View>: View {
+private struct PastilleQuete<Contenu: View>: View {
     @ViewBuilder let contenu: Contenu
 
     var body: some View {
@@ -183,7 +207,7 @@ private struct Pastille<Contenu: View>: View {
 
 #Preview {
     NavigationStack {
-        QueteDetailView(quete: Quete.exemples()[4])  // « Pile ou face » : avec du matériel
+        QueteDetailView(quete: Quete.exemples()[4], chemin: .constant([]))  // « Pile ou face » : avec du matériel
     }
     .modelContainer(for: [Quete.self, Aventurier.self], inMemory: true)
 }
