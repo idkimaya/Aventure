@@ -6,6 +6,7 @@
 //
 
 
+import Foundation
 import SwiftData
 
 // Les deux types de quêtes
@@ -37,6 +38,22 @@ class Quete {
     var bienfaits: String = ""           // pourquoi c'est bon pour soi
     var materiel: [String] = []          // ce dont on a besoin (vide = rien)
     var conseil: String = ""             // conseil de sécurité (bouclier)
+
+    // Le jour où la quête a été validée (nil = pas encore faite)
+    var dateFaite: Date? = nil
+
+    // true si la quête a été validée pendant la semaine en cours (du lundi au dimanche)
+    var faiteCetteSemaine: Bool {
+        guard let dateFaite else { return false }
+        return Quete.memeSemaine(dateFaite, .now)
+    }
+
+    // Deux dates sont-elles dans la même semaine ? (la semaine commence le lundi)
+    static func memeSemaine(_ a: Date, _ b: Date) -> Bool {
+        var calendrier = Calendar(identifier: .gregorian)
+        calendrier.firstWeekday = 2  // 2 = lundi
+        return calendrier.isDate(a, equalTo: b, toGranularity: .weekOfYear)
+    }
 
     init(type: TypeQuete, niveau: Int, titre: String, consigne: String, icone: String,
          duree: Int, energie: Int, disponibles: Int = 1,

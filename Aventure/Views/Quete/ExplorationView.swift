@@ -119,7 +119,7 @@ struct ExplorationView: View {
 
     private var boutonTrouve: some View {
         Button {
-            // L'écran « Bien joué » arrive à l'étape suivante
+            chemin.append(.bienJoue(quete))
         } label: {
             Text("J'ai trouvé !")
                 .font(.headline)
@@ -135,5 +135,5 @@ struct ExplorationView: View {
     NavigationStack {
         ExplorationView(quete: Quete.exemples()[3], chemin: .constant([]))  // « Prends la 3e rue à gauche »
     }
-    .modelContainer(for: [Quete.self, Aventurier.self], inMemory: true)
+    .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self], inMemory: true)
 }

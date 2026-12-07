@@ -34,9 +34,16 @@ struct CarteQueteView: View {
 
             Spacer(minLength: 0)
 
-            Text("\(quete.duree) min · \(quete.disponibles) dispo")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.6))
+            if quete.faiteCetteSemaine {
+                // Quête validée cette semaine
+                Label("Faite", systemImage: "checkmark.circle.fill")
+                    .font(.caption.bold())
+                    .foregroundStyle(Color("menthe"))
+            } else {
+                Text("\(quete.duree) min · \(quete.disponibles) dispo")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.6))
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
@@ -47,6 +54,8 @@ struct CarteQueteView: View {
                 .stroke(estSelectionnee ? Color("menthe") : .white.opacity(0.1),
                         lineWidth: estSelectionnee ? 2 : 1)
         }
+        // Une quête faite est grisée
+        .opacity(quete.faiteCetteSemaine ? 0.5 : 1)
     }
 }
 

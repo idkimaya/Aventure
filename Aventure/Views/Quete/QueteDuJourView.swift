@@ -13,6 +13,7 @@ import SwiftData
 enum EtapeQuete: Hashable {
     case detail(Quete)
     case exploration(Quete)
+    case bienJoue(Quete)
 }
 
 struct QueteDuJourView: View {
@@ -38,6 +39,17 @@ struct QueteDuJourView: View {
         return duNiveau.sorted { $0.type == .spatiale && $1.type == .cognitive }
     }
 
+    // Les 2 quêtes de la semaine sont faites → pause jusqu'à lundi
+    private var semaineTerminee: Bool {
+        quetes.filter(\.faiteCetteSemaine).count >= 2
+    }
+
+    // On peut démarrer si une quête est choisie et pas encore faite
+    private var peutDemarrer: Bool {
+        guard let queteChoisie else { return false }
+        return !queteChoisie.faiteCetteSemaine
+    }
+
     // La date du jour, ex : « [ mercredi 2 déc. ] »
     private var dateDuJour: String {
         Date.now.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)
@@ -46,17 +58,24 @@ struct QueteDuJourView: View {
 
     var body: some View {
         NavigationStack(path: $chemin) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    enTete
-                    if let aventurier { barreProfil(aventurier) }
-                    cartes
-                    messageRenouvellement
-                    boutonDemarrer
+            Group {
+                if semaineTerminee {
+                    // Les 2 glitchs de la semaine sont faits : écran repos de Litan
+                    AccueilReposView()
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 20) {
+                            enTete
+                            if let aventurier { barreProfil(aventurier) }
+                            cartes
+                            messageRenouvellement
+                            boutonDemarrer
+                        }
+                        .padding(20)
+                    }
+                    .background(Color("fondGlitch"))
                 }
-                .padding(20)
             }
-            .background(Color("fondGlitch"))
             // Le titre sert au bouton retour de l'écran Détail (« ‹ Quête du jour »),
             // mais la barre du haut reste cachée sur cette page
             .navigationTitle("Quête du jour")
@@ -67,6 +86,8 @@ struct QueteDuJourView: View {
                     QueteDetailView(quete: quete, chemin: $chemin)
                 case .exploration(let quete):
                     ExplorationView(quete: quete, chemin: $chemin)
+                case .bienJoue(let quete):
+                    BienJoueView(quete: quete, chemin: $chemin)
                 }
             }
         }
@@ -110,8 +131,12 @@ struct QueteDuJourView: View {
     private var cartes: some View {
         HStack(alignment: .top, spacing: 12) {
             ForEach(quetesDeLaSemaine) { quete in
-                CarteQueteView(quete: quete, estSelectionnee: quete == queteChoisie)
-                    .onTapGesture { queteChoisie = quete }
+                CarteQueteView(quete: quete,
+                               estSelectionnee: quete == queteChoisie && !quete.faiteCetteSemaine)
+                    .onTapGesture {
+                        // Une quête déjà faite cette semaine ne peut pas être choisie
+                        if !quete.faiteCetteSemaine { queteChoisie = quete }
+                    }
             }
         }
     }
@@ -130,7 +155,7 @@ struct QueteDuJourView: View {
 
     private var boutonDemarrer: some View {
         Button {
-            if let queteChoisie { chemin.append(.detail(queteChoisie)) }
+            if let queteChoisie, peutDemarrer { chemin.append(.detail(queteChoisie)) }
         } label: {
             Text("Démarrer le glitch")
                 .font(.headline)
@@ -139,9 +164,9 @@ struct QueteDuJourView: View {
                 .padding()
                 .background(Color("menthe"), in: Capsule())
         }
-        // Grisé tant qu'aucune quête n'est choisie
-        .disabled(queteChoisie == nil)
-        .opacity(queteChoisie == nil ? 0.4 : 1)
+        // Grisé tant qu'aucune quête (pas encore faite) n'est choisie
+        .disabled(!peutDemarrer)
+        .opacity(peutDemarrer ? 1 : 0.4)
     }
 
     // MARK: - Données
@@ -159,5 +184,5 @@ struct QueteDuJourView: View {
 
 #Preview {
     QueteDuJourView()
-        .modelContainer(for: [Quete.self, Aventurier.self], inMemory: true)
+        .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self], inMemory: true)
 }
