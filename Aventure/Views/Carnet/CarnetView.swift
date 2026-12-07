@@ -1,3 +1,7 @@
+// ⚠️ MIS DE CÔTÉ : cet écran (la carte) n'est plus utilisé dans l'app.
+// Il est remplacé par RevoirSouvenirsView (les souvenirs en cartes).
+// Gardé au cas où on voudrait remettre la carte plus tard.
+
 import SwiftUI
 import MapKit
 import SwiftData
@@ -18,7 +22,7 @@ struct CarnetView: View {
                         } label: {
                             // La photo en miniature et le nom sur la carte (comme l'app Photos)
                             VStack(spacing: 4) {
-                                Image(souvenir.photo)
+                                souvenir.image
                                     .resizable()
                                     .scaledToFill()
                                     .frame(width: 56, height: 56)

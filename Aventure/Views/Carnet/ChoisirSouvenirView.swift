@@ -20,10 +20,11 @@ struct ChoisirSouvenirView: View {
         NavigationStack {
             List(souvenirs) { souvenir in
                 NavigationLink {
-                    CompleterSouvenirView(souvenir: souvenir)
+                    // On vient ici pour écrire : le souvenir s'ouvre directement en modification
+                    CompleterSouvenirView(souvenir: souvenir, modifierDesLeDebut: true)
                 } label: {
                     HStack(spacing: 12) {
-                        Image(souvenir.photo)
+                        souvenir.image
                             .resizable()
                             .scaledToFill()
                             .frame(width: 52, height: 52)

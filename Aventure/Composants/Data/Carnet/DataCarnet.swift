@@ -1,6 +1,7 @@
 import Foundation
 import CoreLocation
 import SwiftData
+import SwiftUI
 
 // Un souvenir du carnet, enregistré sur le téléphone avec SwiftData
 @Model
@@ -13,6 +14,23 @@ class Souvenir {
     var icone: String
     var photo: String          // nom de l'image dans Assets
     var texte: String          // le texte du souvenir (c'est lui que l'utilisateur complète)
+
+    // La photo choisie par l'utilisateur dans sa galerie (nil = pas encore choisie).
+    // .externalStorage : SwiftData range l'image dans un fichier à part, pas dans la base.
+    @Attribute(.externalStorage) var photoChoisie: Data? = nil
+
+    // L'image à afficher : la photo choisie si elle existe, sinon celle des Assets
+    var image: Image {
+        if let photoChoisie, let imageChoisie = UIImage(data: photoChoisie) {
+            return Image(uiImage: imageChoisie)
+        }
+        return Image(photo)
+    }
+
+    // true = le souvenir a une photo (choisie ou dans les Assets)
+    var aUnePhoto: Bool {
+        photoChoisie != nil || !photo.isEmpty
+    }
 
     // Calculée à partir de latitude et longitude (pas enregistrée)
     var coordonnee: CLLocationCoordinate2D {
