@@ -41,7 +41,7 @@ class ReglageViewModel {
 //    }
 
     
-    private func verifierPhotos() {
+     func verifierPhotos() {
         let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         switch status {
         case .authorized:

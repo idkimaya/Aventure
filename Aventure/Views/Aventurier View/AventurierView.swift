@@ -101,7 +101,7 @@ struct AventurierView: View {
                         Divider().overlay(Color.white.opacity(0.1))
 
                         NavigationLink {
-                            Text("Réglages et confidentialité")
+                            ReglageView()
                         } label: {
                             ReglageIconView(icone: "shield", titre: "Réglages et confidentialité")
                         }

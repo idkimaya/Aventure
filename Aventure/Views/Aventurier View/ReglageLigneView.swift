@@ -20,6 +20,8 @@ struct ReglageLigneView: View {
                 .foregroundStyle(Color.menthe)
                 .frame(width: 36, height: 36)
                 .background(Color.fondGlitch.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+                .symbolEffect(.bounce, value: estActive?.wrappedValue)
+            //animation pour la vibration
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(tittle)

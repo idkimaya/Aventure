@@ -7,12 +7,20 @@
 
 import SwiftUI
 import AudioToolbox
+import SwiftData
 
 struct ReglageView: View {
     @AppStorage("vibrations") private var vibrations = true
+    //stock la var dans le tel pour permettre la vibration avec AudioToolbox
     
     @State private var vm = ReglageViewModel()
     @Environment(\.scenePhase) private var scenePhase
+    //pour les acces au reglages du tel
+    
+    @Environment(\.modelContext) private var context
+    @Query private var profils: [Aventurier]
+    @State private var afficherAlerteSuppression = false
+        //pour supp le compte
     
     var body: some View {
         ZStack{
@@ -28,16 +36,20 @@ struct ReglageView: View {
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(Color.menthe)
                 VStack{
-                    ReglageLigneView(
-                        icon: "iphone.radiowaves.left.and.right",
-                        tittle: "Vibrations",
-                        estActive: $vibrations
-                    )
-                    .onChange(of: vibrations) { _, estActive in
-                        if estActive {
-                            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+                    
+                    VStack{
+                        ReglageLigneView(
+                            icon: "iphone.radiowaves.left.and.right",
+                            tittle: "Vibrations",
+                            estActive: $vibrations
+                        )
+                        .onChange(of: vibrations) { _, estActive in
+                            if estActive {
+                                AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+                            }
                         }
-                    }
+                    }.background(Color.carteGlitch, in: RoundedRectangle(cornerRadius: 20))
+                    
                     
                     
                     VStack(alignment: .leading, spacing: 10) {
@@ -76,10 +88,31 @@ struct ReglageView: View {
                         }
                         .background(Color.carteGlitch, in: RoundedRectangle(cornerRadius: 20))
                     }
+                    Button {
+                        
+                    } label: {
+                        Text("Supprimer mon compte")
+                            .font(.headline)
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .overlay { Capsule().stroke(.red.opacity(0.8)) }
+                    }.padding()
                     
+                    Spacer()
+                    
+                   
+                }
+            }.padding()
+            .onAppear {
+                vm.verifierPhotos()
+            }
+            .onChange(of: scenePhase) { _, nouvellePhase in
+                if nouvellePhase == .active {
+                    vm.verifierPhotos()
                 }
             }
-           Spacer()
+            
         }
     }
 }
