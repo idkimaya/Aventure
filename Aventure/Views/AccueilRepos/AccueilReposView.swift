@@ -16,11 +16,15 @@ struct AccueilReposView: View {
     // Les photos des 3 souvenirs du jour (écrites en dur pour l'instant)
     let photosDuJour = ["photoBoulangerie", "photoBanc", "photoChat"]
 
-    // true = la carte des souvenirs est affichée
-    @State private var montrerCarte = false
+    // true = l'écran « Carnet de souvenirs » est affiché
+    @State private var montrerSouvenirs = false
 
     // true = la liste « Compléter un souvenir » est affichée
     @State private var montrerCompleter = false
+
+    // Musique d'ambiance : le choix (activée ou non) est gardé même si on ferme l'app
+    @AppStorage("musiqueReposActive") private var musiqueActive = true
+    @State private var musique = LecteurMusique(fichier: "MusiqueRepos")
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,11 +65,11 @@ struct AccueilReposView: View {
 
             // Les deux choix, en bas (près du pouce)
             VStack(spacing: 0) {
-                // Ouvre la carte des souvenirs (CarnetView)
+                // Ouvre les souvenirs en cartes (RevoirSouvenirsView)
                 Button {
-                    montrerCarte = true
+                    montrerSouvenirs = true
                 } label: {
-                    LigneChoix(titre: "Revoir mes souvenirs", photos: photosDuJour)
+                    LigneChoix(titre: "Carnet de souvenirs", photos: photosDuJour)
                 }
 
                 Divider()
@@ -89,11 +93,36 @@ struct AccueilReposView: View {
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
+        // Bouton pour couper / remettre la musique, en haut à droite
+        .overlay(alignment: .topTrailing) {
+            Button {
+                musiqueActive.toggle()
+            } label: {
+                Image(systemName: musiqueActive ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .font(.title3)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 44, height: 44)
+                    .background(.white.opacity(0.1), in: Circle())
+            }
+            .accessibilityLabel(musiqueActive ? "Couper la musique" : "Activer la musique")
+            .padding(.trailing, 24)
+            .padding(.top, 8)
+        }
         .background(.fondGlitch)
-        // La carte s'ouvre par-dessus ; on la ferme en glissant vers le bas.
-        // Quand la tab bar existera, on pourra plutôt basculer sur l'onglet « Carnet ».
-        .sheet(isPresented: $montrerCarte) {
-            CarnetView()
+        // La musique joue quand l'écran est affiché, et s'arrête quand on le quitte
+        .onAppear {
+            if musiqueActive { musique.jouer() }
+        }
+        .onDisappear {
+            musique.arreter()
+        }
+        .onChange(of: musiqueActive) { _, active in
+            if active { musique.jouer() } else { musique.arreter() }
+        }
+        // Les souvenirs s'ouvrent par-dessus ; on ferme avec la croix ou en glissant vers le bas
+        .sheet(isPresented: $montrerSouvenirs) {
+            RevoirSouvenirsView()
                 .presentationDragIndicator(.visible)
         }
         // La liste des souvenirs à compléter, par-dessus aussi

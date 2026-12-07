@@ -1,0 +1,60 @@
+//
+//  LecteurMusique.swift
+//  Aventure
+//
+//  Joue une musique d'ambiance en boucle (fichier .wav du dossier « Sons »).
+//  Le .wav boucle sans coupure ; un .mp3 ajouterait un petit silence à chaque tour.
+//
+
+import AVFoundation
+
+final class LecteurMusique {
+    private let fichier: String
+    private let volume: Float
+    private var lecteur: AVAudioPlayer?
+
+    // true tant que la musique doit jouer (sert à ne pas couper une musique relancée pendant son fondu)
+    private var actif = false
+
+    init(fichier: String, volume: Float = 0.6) {
+        self.fichier = fichier
+        self.volume = volume
+    }
+
+    // Lance la musique avec un fondu d'entrée
+    func jouer() {
+        actif = true
+        guard let lecteur = preparer() else { return }
+        if !lecteur.isPlaying {
+            lecteur.volume = 0
+            lecteur.play()
+        }
+        lecteur.setVolume(volume, fadeDuration: 1.5)
+    }
+
+    // Coupe la musique avec un fondu de sortie (elle reprendra au même endroit)
+    func arreter() {
+        actif = false
+        guard let lecteur, lecteur.isPlaying else { return }
+        lecteur.setVolume(0, fadeDuration: 0.6)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            if self?.actif == false { lecteur.pause() }
+        }
+    }
+
+    // Charge le fichier une seule fois
+    private func preparer() -> AVAudioPlayer? {
+        if let lecteur { return lecteur }
+        guard let url = Bundle.main.url(forResource: fichier, withExtension: "wav") else {
+            print("Musique introuvable : \(fichier).wav")
+            return nil
+        }
+        // .ambient : respecte le mode silencieux et laisse jouer la musique des autres apps
+        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        lecteur = try? AVAudioPlayer(contentsOf: url)
+        lecteur?.numberOfLoops = -1 // -1 = boucle infinie
+        lecteur?.prepareToPlay()
+        return lecteur
+    }
+}

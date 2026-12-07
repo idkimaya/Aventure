@@ -2,32 +2,66 @@
 //  CompleterSouvenirView.swift
 //  Aventure
 //
-//  L'écran pour compléter le texte d'un souvenir.
-//  Pas de bouton « Enregistrer » : grâce à @Bindable, chaque lettre tapée
-//  modifie directement le souvenir, et SwiftData l'enregistre tout seul.
+//  L'écran d'un souvenir, avec deux modes :
+//  - lecture : on lit le texte, avec un bouton « Modifier » ;
+//  - modification : on écrit dans une COPIE du texte (le brouillon),
+//    et on peut choisir une autre photo dans la galerie (copie aussi).
+//    « Enregistrer » garde les changements, « Annuler » les oublie :
+//    si on efface ou modifie par erreur, le vrai souvenir n'a pas bougé.
 //
 
 import SwiftUI
 import SwiftData
+import PhotosUI
 
 struct CompleterSouvenirView: View {
-    // Lien direct avec le souvenir enregistré dans SwiftData
-    @Bindable var souvenir: Souvenir
+    // Le souvenir enregistré dans SwiftData
+    let souvenir: Souvenir
 
-    // Pour revenir à la liste
-    @Environment(\.dismiss) private var fermer
+    // true = on arrive directement en mode modification (depuis « Compléter un souvenir »)
+    var modifierDesLeDebut = false
+
+    // La base SwiftData, pour enregistrer tout de suite quand on touche « Enregistrer »
+    @Environment(\.modelContext) private var contexte
+
+    // true = on est en train d'écrire
+    @State private var enModification = false
+
+    // La copie du texte pendant qu'on écrit
+    @State private var brouillon = ""
+
+    // La photo sélectionnée dans la galerie, puis la photo elle-même (nil = pas de nouvelle photo)
+    @State private var selectionGalerie: PhotosPickerItem?
+    @State private var brouillonPhoto: Data?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                // Photo entière (scaledToFit = rien n'est coupé), limitée en hauteur
-                // pour que la zone de texte reste visible sous la photo
-                Image(souvenir.photo)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .frame(maxHeight: 300)
+                // La photo dans un cadre de taille FIXE (225 × 300, format portrait 3:4
+                // comme les photos des souvenirs) : toutes les photos ont la même taille.
+                // Une photo d'un autre format (ex. paysage) remplit le cadre et est un peu rognée.
+                if let photoAMontrer {
+                    Color.carteGlitch
+                        .frame(width: 225, height: 300)
+                        .overlay {
+                            photoAMontrer
+                                .resizable()
+                                .scaledToFill()
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .frame(maxWidth: .infinity)
+                }
+
+                // Bouton pour choisir une autre photo (seulement en modification)
+                if enModification {
+                    PhotosPicker(selection: $selectionGalerie, matching: .images) {
+                        Label(souvenir.aUnePhoto ? "Changer la photo" : "Ajouter une photo",
+                              systemImage: "photo")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.menthe)
+                    }
                     .frame(maxWidth: .infinity)
+                }
 
                 Text(souvenir.titre)
                     .font(.largeTitle.bold())
@@ -37,22 +71,91 @@ struct CompleterSouvenirView: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(.menthe)
 
-                // Le texte du souvenir, modifiable
-                TextEditor(text: $souvenir.texte)
-                    .foregroundStyle(.white)
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: 220)
-                    .padding(12)
-                    .background(.carteGlitch, in: RoundedRectangle(cornerRadius: 16))
+                if enModification {
+                    // Mode modification : on écrit dans le brouillon
+                    TextEditor(text: $brouillon)
+                        .foregroundStyle(.white)
+                        .scrollContentBackground(.hidden)
+                        .frame(minHeight: 220)
+                        .padding(12)
+                        .background(.carteGlitch, in: RoundedRectangle(cornerRadius: 16))
+                } else if souvenir.texte.isEmpty {
+                    // Mode lecture, mais rien d'écrit pour l'instant
+                    Text("Pas encore de texte. Touche « Modifier » pour écrire.")
+                        .foregroundStyle(.white.opacity(0.5))
+                } else {
+                    // Mode lecture : le texte enregistré
+                    Text(souvenir.texte)
+                        .foregroundStyle(.white)
+                }
             }
             .padding()
         }
         .background(.fondGlitch)
+        // Pendant la modification, pas de flèche retour : on choisit Annuler ou Enregistrer
+        .navigationBarBackButtonHidden(enModification)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Terminé") { fermer() }
+            if enModification {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annuler") {
+                        // On oublie les brouillons : le souvenir reste comme avant
+                        brouillonPhoto = nil
+                        selectionGalerie = nil
+                        enModification = false
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Enregistrer") {
+                        // On garde les brouillons dans le souvenir…
+                        souvenir.texte = brouillon
+                        if let brouillonPhoto {
+                            souvenir.photoChoisie = brouillonPhoto
+                        }
+                        // …et on enregistre tout de suite (sans attendre l'enregistrement
+                        // automatique, qui peut être perdu si l'app est fermée juste après)
+                        try? contexte.save()
+                        brouillonPhoto = nil
+                        selectionGalerie = nil
+                        enModification = false
+                    }
+                }
+            } else {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Modifier") {
+                        commencerModification()
+                    }
+                }
             }
         }
+        .onAppear {
+            if modifierDesLeDebut {
+                commencerModification()
+            }
+        }
+        // Quand on choisit une photo dans la galerie, on la charge dans le brouillon
+        .onChange(of: selectionGalerie) { _, choix in
+            Task {
+                brouillonPhoto = try? await choix?.loadTransferable(type: Data.self)
+            }
+        }
+    }
+
+    // La photo à montrer : la nouvelle (brouillon) si on en a choisi une,
+    // sinon celle du souvenir, ou rien s'il n'a pas de photo
+    var photoAMontrer: Image? {
+        if let brouillonPhoto, let nouvelleImage = UIImage(data: brouillonPhoto) {
+            return Image(uiImage: nouvelleImage)
+        }
+        if souvenir.aUnePhoto {
+            return souvenir.image
+        }
+        return nil
+    }
+
+    // Copie le texte du souvenir dans le brouillon, puis passe en mode modification
+    func commencerModification() {
+        brouillon = souvenir.texte
+        enModification = true
     }
 }
 
