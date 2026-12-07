@@ -10,6 +10,9 @@ import SwiftData
 
 
 struct AventurierView: View {
+    @AppStorage("dureeQuete") private var dureeQuete = 10 // stock comme pour un favoris
+    private let choixDurees = [5, 10, 20]
+    
     @Query private var profils: [Aventurier]
 
         private var aventurier: Aventurier? { profils.first }
@@ -62,6 +65,17 @@ struct AventurierView: View {
                             StatCarteView(stat: stat)
                         }
                     }
+                    
+                    Text("Durée d'une quête")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                    
+                    Picker("Durée", selection: $dureeQuete) {
+                        ForEach(choixDurees, id: \.self) { minutes in
+                            Text("\(minutes) min").tag(minutes)
+                        }
+                    }
+                    .pickerStyle(.segmented)
 
                     
                     Text("[ réglages ]")
@@ -69,11 +83,11 @@ struct AventurierView: View {
                         .foregroundStyle(Color.menthe)
 
                     VStack(spacing: 0) {
-                        NavigationLink {
-                            PreferenceView()
-                        } label: {
-                            ReglageIconView(icone: "heart", titre: "Mes préférences")
-                        }
+//                        NavigationLink {
+//                            PreferenceView()
+//                        } label: {
+//                            ReglageIconView(icone: "heart", titre: "Mes préférences")
+//                        }
 
                         Divider().overlay(Color.white.opacity(0.1))
 
@@ -87,7 +101,7 @@ struct AventurierView: View {
                         Divider().overlay(Color.white.opacity(0.1))
 
                         NavigationLink {
-                            Text("Réglages et confidentialité")
+                            ReglageView()
                         } label: {
                             ReglageIconView(icone: "shield", titre: "Réglages et confidentialité")
                         }

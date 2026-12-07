@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import SwiftData
+
 
 struct PreferenceView: View {
     @AppStorage("dureeQuete") private var dureeQuete = 10
@@ -20,10 +20,7 @@ struct PreferenceView: View {
                 .ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 20) {
-                //                Text("Mes préféreneces")
-                //                    .font(.largeTitle)
-                //                    .bold()
-                //                    .foregroundStyle(.white)
+              
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Mes préféreneces")
