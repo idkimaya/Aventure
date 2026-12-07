@@ -1,0 +1,131 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Les onglets
+
+enum Onglet: String, CaseIterable, Identifiable {
+    case quete
+    case carnet
+    case aventurier
+
+    var id: Self { self }
+
+    var titre: String {
+        switch self {
+        case .quete:      "Quête"
+        case .carnet:     "Carnet"
+        case .aventurier: "Aventurier"
+        }
+    }
+
+    var icone: String {
+        switch self {
+        case .quete:      "flag"
+        case .carnet:     "book.closed"
+        case .aventurier: "person"
+        }
+    }
+}
+
+// MARK: - La racine
+
+struct RootView: View {
+    @State private var onglet: Onglet = .quete
+
+    // Hors de la barre : sans ça, la capsule ne peut pas glisser d'un onglet à l'autre.
+    @Namespace private var espaceSelection
+
+    var body: some View {
+        page
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
+            }
+            // Après le safeAreaInset, pour couvrir aussi la zone sous la barre.
+            .background(Color("fondGlitch").ignoresSafeArea())
+            // Une fois pour toute l'app : sheets et barres de navigation restent sombres.
+            .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        switch onglet {
+        case .quete:      QueteDuJourView()
+        case .carnet:     CarnetView()
+        case .aventurier: AventurierView()
+        }
+    }
+}
+
+// MARK: - La barre
+
+struct TabBarView: View {
+    @Binding var ongletChoisi: Onglet
+    var espaceSelection: Namespace.ID
+
+    private let margeInterieure: CGFloat = 6
+    private let espaceEntreZones: CGFloat = 2
+
+    var body: some View {
+        HStack(spacing: espaceEntreZones) {
+            ForEach(Onglet.allCases) { onglet in
+                bouton(onglet)
+            }
+        }
+        .padding(margeInterieure)
+        .background(Color("carteGlitch"), in: Capsule())
+        .overlay {
+            Capsule()
+                .stroke(.white.opacity(0.08), lineWidth: 1)
+                // Sinon le contour capte les taps destinés aux boutons.
+                .allowsHitTesting(false)
+        }
+        .shadow(color: .black.opacity(0.4), radius: 18, y: 8)
+        // Portée par la barre seule : la page, elle, change instantanément.
+        .animation(.snappy(duration: 0.25), value: ongletChoisi)
+        .frame(maxWidth: 360)
+        // Le safeAreaInset n'a pas de marge (spacing: 0).
+        .padding(.horizontal, 40)
+        .padding(.bottom, 4)
+    }
+
+    private func bouton(_ onglet: Onglet) -> some View {
+        let estActif = onglet == ongletChoisi
+
+        return Button {
+            ongletChoisi = onglet
+        } label: {
+            VStack(spacing: 5) {
+                Image(systemName: onglet.icone)
+                    .font(.system(size: 18, weight: .semibold))
+                Text(onglet.titre)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
+            .foregroundStyle(estActif ? Color("menthe") : .white.opacity(0.45))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 9)
+            .background {
+                if estActif {
+                    Capsule()
+                        .fill(.white.opacity(0.12))
+                        .matchedGeometryEffect(id: "capsuleSelection",
+                                               in: espaceSelection)
+                }
+            }
+            // Toute la zone est cliquable, pas seulement le texte.
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(onglet.titre)
+        .accessibilityAddTraits(estActif ? [.isSelected] : [])
+    }
+}
+
+// MARK: - Preview
+
+#Preview("Racine") {
+    RootView()
+        .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self],
+                        inMemory: true)
+}
