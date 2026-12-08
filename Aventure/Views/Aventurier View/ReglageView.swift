@@ -17,6 +17,8 @@ struct ReglageView: View {
     @Environment(\.scenePhase) private var scenePhase
     //pour les acces au reglages du tel
     
+    @State private var afficherPolitique = false //pour le sheet 
+    
     @Environment(\.modelContext) private var context
     @Query private var profils: [Aventurier]
     @State private var afficherAlerteSuppression = false
@@ -89,7 +91,7 @@ struct ReglageView: View {
                         .background(Color.carteGlitch, in: RoundedRectangle(cornerRadius: 20))
                     }
                     Button {
-                        
+                        afficherAlerteSuppression = true
                     } label: {
                         Text("Supprimer mon compte")
                             .font(.headline)
@@ -97,6 +99,12 @@ struct ReglageView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .overlay { Capsule().stroke(.red.opacity(0.8)) }
+                    }.alert("Voulez vous vraiment supprimer votre compte ?", isPresented: $afficherAlerteSuppression) {
+                        Button("Annuler", role: .cancel) {}
+                        Button("Confirmer", role: .destructive) {
+                        }
+                    } message: {
+                        Text("Tes données sont effacées.")
                     }.padding()
                     
                     Spacer()
