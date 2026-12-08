@@ -10,18 +10,16 @@ import SwiftData
 
 
 struct AventurierView: View {
-    @AppStorage("dureeQuete") private var dureeQuete = 10 // stock comme pour un favoris
-    private let choixDurees = [5, 10, 20]
     
     @Query private var profils: [Aventurier]
+    @Query private var souvenirs: [Souvenir]
 
         private var aventurier: Aventurier? { profils.first }
 
         private var stats: [StatAventurier] {
             [
                 StatAventurier(valeur: "\(aventurier?.aventures ?? 0)", libelle: "aventures"),
-                StatAventurier(valeur: "5", libelle: "quartiers"),
-                StatAventurier(valeur: "14,6 km", libelle: "parcours")   // tt ca en dur
+                StatAventurier(valeur: "\(souvenirs.count)", libelle: "souvenirs"),
             ]
         }
 
@@ -30,13 +28,13 @@ struct AventurierView: View {
             ZStack {
                 Color.fondGlitch
                     .ignoresSafeArea()
-
+                
                 VStack(alignment: .leading, spacing: 24) {
                     Text("Aventurier")
                         .font(.largeTitle)
                         .bold()
                         .foregroundStyle(.white)
-
+                    
                     
                     HStack(spacing: 16) {
                         Circle()
@@ -48,7 +46,7 @@ struct AventurierView: View {
                                     .font(.title)
                                     .foregroundStyle(Color.menthe)
                             )
-
+                        
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Ton aventure")
                                 .font(.headline)
@@ -58,7 +56,7 @@ struct AventurierView: View {
                                 .foregroundStyle(.gray)
                         }
                     }
-
+                    
                     
                     HStack(spacing: 12) {
                         ForEach(stats) { stat in
@@ -66,40 +64,29 @@ struct AventurierView: View {
                         }
                     }
                     
-                    Text("Durée d'une quête")
-                        .font(.headline)
-                        .foregroundStyle(.white)
                     
-                    Picker("Durée", selection: $dureeQuete) {
-                        ForEach(choixDurees, id: \.self) { minutes in
-                            Text("\(minutes) min").tag(minutes)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-
                     
                     Text("[ réglages ]")
                         .font(.system(.caption, design: .monospaced))
                         .foregroundStyle(Color.menthe)
-
+                    
                     VStack(spacing: 0) {
-//                        NavigationLink {
-//                            PreferenceView()
-//                        } label: {
-//                            ReglageIconView(icone: "heart", titre: "Mes préférences")
-//                        }
-
+                        //                        NavigationLink {
+                        //                            PreferenceView()
+                        //                        } label: {
+                        //                            ReglageIconView(icone: "heart", titre: "Mes préférences")
+                        //                        }
+                        
                         Divider().overlay(Color.white.opacity(0.1))
-
+                        
                         NavigationLink {
-                            Text("Classement et récompences")
-                        } label: {
-                            
-                            ReglageIconView(icone: "trophy", titre: "Classement et récompences")
-                        }
-
+                            ProgressionView()                        } label: {
+                                
+                                ReglageIconView(icone: "trophy", titre: "Classement et récompences")
+                            }
+                        
                         Divider().overlay(Color.white.opacity(0.1))
-
+                        
                         NavigationLink {
                             ReglageView()
                         } label: {
@@ -108,7 +95,7 @@ struct AventurierView: View {
                     }
                     .buttonStyle(.plain)
                     .background(Color.carteGlitch, in: RoundedRectangle(cornerRadius: 16))
-
+                    
                     Spacer()
                 }
                 .padding(.horizontal)
