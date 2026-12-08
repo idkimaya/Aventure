@@ -32,26 +32,26 @@ enum Onglet: String, CaseIterable, Identifiable {
 struct RootView: View {
     @State private var onglet: Onglet = .quete
 
-    // Hors de la barre : sans ça, la capsule ne peut pas glisser d'un onglet à l'autre.
+    // Hors des pages : sans ça, la capsule ne peut pas glisser d'un onglet
+    // à l'autre. Une seule identité d'animation pour toute l'app.
     @Namespace private var espaceSelection
 
     var body: some View {
         page
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
-            }
-            // Après le safeAreaInset, pour couvrir aussi la zone sous la barre.
             .background(Color("fondGlitch").ignoresSafeArea())
             // Une fois pour toute l'app : sheets et barres de navigation restent sombres.
             .preferredColorScheme(.dark)
     }
 
+    // La barre n'est plus posée ici : chaque page principale la dessine
+    // elle-même, en haut de son NavigationStack. Résultat : elle reste
+    // sur les trois pages principales et disparaît sur les écrans de détail.
     @ViewBuilder
     private var page: some View {
         switch onglet {
-        case .quete:      QueteDuJourView()
-        case .carnet:     CarnetView()
-        case .aventurier: AventurierView()
+        case .quete:      QueteDuJourView(onglet: $onglet, espaceSelection: espaceSelection)
+        case .carnet:     CarnetView(onglet: $onglet, espaceSelection: espaceSelection)
+        case .aventurier: AventurierView(onglet: $onglet, espaceSelection: espaceSelection)
         }
     }
 }
@@ -128,4 +128,11 @@ struct TabBarView: View {
     RootView()
         .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self],
                         inMemory: true)
+}
+
+#Preview("Barre seule") {
+    @Previewable @State var onglet: Onglet = .quete
+    @Previewable @Namespace var espace
+
+    TabBarView(ongletChoisi: $onglet, espaceSelection: espace)
 }
