@@ -80,8 +80,7 @@ struct AventurierView: View {
                         Divider().overlay(Color.white.opacity(0.1))
                         
                         NavigationLink {
-                            Text("Classement et récompences")
-                                .placePourTabBar()
+                            ProgressionView()
                         } label: {
                             
                             ReglageIconView(icone: "trophy", titre: "Classement et récompences")
