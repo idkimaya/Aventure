@@ -32,7 +32,8 @@ enum Onglet: String, CaseIterable, Identifiable {
 struct RootView: View {
     @State private var onglet: Onglet = .quete
 
-    // Hors de la barre : sans ça, la capsule ne peut pas glisser d'un onglet à l'autre.
+    // Hors des pages : sans ça, la capsule ne peut pas glisser d'un onglet
+    // à l'autre. Une seule identité d'animation pour toute l'app.
     @Namespace private var espaceSelection
 
     // La hauteur de la barre, mesurée, pour que les écrans poussés lui laissent la place
@@ -53,12 +54,15 @@ struct RootView: View {
             .preferredColorScheme(.dark)
     }
 
+    // La barre n'est plus posée ici : chaque page principale la dessine
+    // elle-même, en haut de son NavigationStack. Résultat : elle reste
+    // sur les trois pages principales et disparaît sur les écrans de détail.
     @ViewBuilder
     private var page: some View {
         switch onglet {
-        case .quete:      QueteDuJourView()
-        case .carnet:     RevoirSouvenirsView()
-        case .aventurier: AventurierView()
+        case .quete:      QueteDuJourView(onglet: $onglet, espaceSelection: espaceSelection)
+        case .carnet:     CarnetView(onglet: $onglet, espaceSelection: espaceSelection)
+        case .aventurier: AventurierView(onglet: $onglet, espaceSelection: espaceSelection)
         }
     }
 }
@@ -162,4 +166,11 @@ struct TabBarView: View {
     RootView()
         .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self],
                         inMemory: true)
+}
+
+#Preview("Barre seule") {
+    @Previewable @State var onglet: Onglet = .quete
+    @Previewable @Namespace var espace
+
+    TabBarView(ongletChoisi: $onglet, espaceSelection: espace)
 }

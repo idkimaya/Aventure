@@ -17,6 +17,10 @@ enum EtapeQuete: Hashable {
 }
 
 struct QueteDuJourView: View {
+    // La tab bar : l'onglet courant et l'identité d'animation partagée
+    @Binding var onglet: Onglet
+    var espaceSelection: Namespace.ID
+
     @Environment(\.modelContext) private var contexte
     @Query private var quetes: [Quete]
     @Query private var aventuriers: [Aventurier]
@@ -75,6 +79,11 @@ struct QueteDuJourView: View {
                     }
                     .background(Color("fondGlitch"))
                 }
+            }
+            // La barre est posée sur la page d'accueil du parcours seulement :
+            // dans le NavigationStack, donc absente des écrans poussés par-dessus.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
             }
             // Le titre sert au bouton retour de l'écran Détail (« ‹ Quête du jour »),
             // mais la barre du haut reste cachée sur cette page
@@ -169,6 +178,9 @@ struct QueteDuJourView: View {
 }
 
 #Preview {
-    QueteDuJourView()
+    @Previewable @State var onglet: Onglet = .quete
+    @Previewable @Namespace var espace
+
+    QueteDuJourView(onglet: $onglet, espaceSelection: espace)
         .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self], inMemory: true)
 }

@@ -10,6 +10,12 @@ import SwiftData
 
 
 struct AventurierView: View {
+    // La tab bar : l'onglet courant et l'identité d'animation partagée
+    @Binding var onglet: Onglet
+    var espaceSelection: Namespace.ID
+
+    @AppStorage("dureeQuete") private var dureeQuete = 10 // stock comme pour un favoris
+    private let choixDurees = [5, 10, 20]
     
     @Query private var profils: [Aventurier]
     @Query private var souvenirs: [Souvenir]
@@ -103,11 +109,19 @@ struct AventurierView: View {
                 .padding(.horizontal)
                 .padding(.top, 8)
             }
+            // Barre posée sur cette page seulement : dans le NavigationStack,
+            // donc absente des écrans poussés par-dessus.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
+            }
         }
     }
 }
 
 
 #Preview {
-    AventurierView()
+    @Previewable @State var onglet: Onglet = .aventurier
+    @Previewable @Namespace var espace
+
+    AventurierView(onglet: $onglet, espaceSelection: espace)
 }

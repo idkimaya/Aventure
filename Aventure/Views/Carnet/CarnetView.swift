@@ -7,6 +7,10 @@ import MapKit
 import SwiftData
 
 struct CarnetView: View {
+    // La tab bar : l'onglet courant et l'identité d'animation partagée
+    @Binding var onglet: Onglet
+    var espaceSelection: Namespace.ID
+
     // Les souvenirs enregistrés avec SwiftData (se mettent à jour tout seuls)
     @Query(sort: \Souvenir.date, order: .reverse) private var souvenirs: [Souvenir]
 
@@ -44,6 +48,11 @@ struct CarnetView: View {
             }
             // Carte sobre : couleurs atténuées, sans les lieux d'Apple
             .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
+            // Barre posée sur cette page seulement : dans le NavigationStack,
+            // donc absente des écrans poussés par-dessus.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
+            }
         }
         // Carte et page du souvenir en sombre, comme le reste de l'app
         .environment(\.colorScheme, .dark)
@@ -51,6 +60,9 @@ struct CarnetView: View {
 }
 
 #Preview {
-    CarnetView()
+    @Previewable @State var onglet: Onglet = .carnet
+    @Previewable @Namespace var espace
+
+    CarnetView(onglet: $onglet, espaceSelection: espace)
         .modelContainer(Souvenir.apercu)
 }
