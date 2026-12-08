@@ -40,17 +40,22 @@ struct CompleterSouvenirView: View {
                 // La photo dans un cadre de taille FIXE (225 × 300, format portrait 3:4
                 // comme les photos des souvenirs) : toutes les photos ont la même taille.
                 // Une photo d'un autre format (ex. paysage) remplit le cadre et est un peu rognée.
-                if let photoAMontrer {
-                    Color.carteGlitch
-                        .frame(width: 225, height: 300)
-                        .overlay {
+                // Sans photo : le même cadre, avec l'icône commune (comme dans le carnet).
+                Color.carteGlitch
+                    .frame(width: 225, height: 300)
+                    .overlay {
+                        if let photoAMontrer {
                             photoAMontrer
                                 .resizable()
                                 .scaledToFill()
+                        } else {
+                            Image(systemName: Souvenir.iconeSansPhoto)
+                                .font(.system(size: 64))
+                                .foregroundStyle(.menthe.opacity(0.6))
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .frame(maxWidth: .infinity)
-                }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .frame(maxWidth: .infinity)
 
                 // Bouton pour choisir une autre photo (seulement en modification)
                 if enModification {
@@ -89,6 +94,9 @@ struct CompleterSouvenirView: View {
                         .foregroundStyle(.white)
                 }
             }
+            // Toute la largeur de l'écran, même quand le texte est court
+            // (sinon la page devient une colonne étroite avec du noir sur les côtés)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
         .background(.fondGlitch)

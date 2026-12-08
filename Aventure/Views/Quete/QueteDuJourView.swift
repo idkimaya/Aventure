@@ -66,7 +66,7 @@ struct QueteDuJourView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 20) {
                             enTete
-                            if let aventurier { barreProfil(aventurier) }
+                            if let aventurier { BarreNiveau(aventurier: aventurier) }
                             cartes
                             messageRenouvellement
                             boutonDemarrer
@@ -81,14 +81,18 @@ struct QueteDuJourView: View {
             .navigationTitle("Quête du jour")
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: EtapeQuete.self) { etape in
-                switch etape {
-                case .detail(let quete):
-                    QueteDetailView(quete: quete, chemin: $chemin)
-                case .exploration(let quete):
-                    ExplorationView(quete: quete, chemin: $chemin)
-                case .bienJoue(let quete):
-                    BienJoueView(quete: quete, chemin: $chemin)
+                Group {
+                    switch etape {
+                    case .detail(let quete):
+                        QueteDetailView(quete: quete, chemin: $chemin)
+                    case .exploration(let quete):
+                        ExplorationView(quete: quete, chemin: $chemin)
+                    case .bienJoue(let quete):
+                        BienJoueView(quete: quete, chemin: $chemin)
+                    }
                 }
+                // Les écrans poussés ne sont pas cachés par la tab bar
+                .placePourTabBar()
             }
         }
         .tint(Color("menthe"))  // bouton retour en vert menthe
@@ -108,24 +112,6 @@ struct QueteDuJourView: View {
             Text("Une quête spatiale et une quête cognitive par semaine. Choisis celle qui t'appelle.")
                 .foregroundStyle(.white.opacity(0.7))
         }
-    }
-
-    private func barreProfil(_ aventurier: Aventurier) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Niveau \(aventurier.niveau) · \(aventurier.rang)")
-                    .foregroundStyle(.white)
-                Spacer()
-                Text("\(aventurier.aventures) aventures")
-                    .foregroundStyle(Color("menthe"))
-            }
-            .font(.subheadline)
-
-            ProgressView(value: aventurier.progression)
-                .tint(Color("menthe"))
-        }
-        .padding(14)
-        .background(Color("carteGlitch"), in: RoundedRectangle(cornerRadius: 14))
     }
 
     private var cartes: some View {

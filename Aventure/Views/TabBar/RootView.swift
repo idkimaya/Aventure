@@ -35,10 +35,17 @@ struct RootView: View {
     // Hors de la barre : sans ça, la capsule ne peut pas glisser d'un onglet à l'autre.
     @Namespace private var espaceSelection
 
+    // La hauteur de la barre, mesurée, pour que les écrans poussés lui laissent la place
+    @State private var hauteurTabBar: CGFloat = 0
+
     var body: some View {
         page
+            .environment(\.hauteurTabBar, hauteurTabBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                        hauteurTabBar = $0
+                    }
             }
             // Après le safeAreaInset, pour couvrir aussi la zone sous la barre.
             .background(Color("fondGlitch").ignoresSafeArea())
@@ -50,9 +57,36 @@ struct RootView: View {
     private var page: some View {
         switch onglet {
         case .quete:      QueteDuJourView()
-        case .carnet:     CarnetView()
+        case .carnet:     RevoirSouvenirsView()
         case .aventurier: AventurierView()
         }
+    }
+}
+
+// MARK: - La place laissée à la barre
+
+// La safeAreaInset ci-dessus ne descend pas jusqu'aux écrans poussés
+// dans un NavigationStack (détail d'une quête, page d'un souvenir…) :
+// sans rien faire, la barre cache le bas de ces écrans.
+// Ces écrans réservent donc eux-mêmes la hauteur de la barre avec .placePourTabBar().
+extension EnvironmentValues {
+    @Entry var hauteurTabBar: CGFloat = 0
+}
+
+private struct PlacePourTabBar: ViewModifier {
+    @Environment(\.hauteurTabBar) private var hauteurTabBar
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: hauteurTabBar)
+        }
+    }
+}
+
+extension View {
+    // À mettre sur un écran poussé dans un NavigationStack, pour que la tab bar ne cache rien
+    func placePourTabBar() -> some View {
+        modifier(PlacePourTabBar())
     }
 }
 

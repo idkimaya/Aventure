@@ -9,6 +9,7 @@
 
 import SwiftUI
 import SwiftData
+import PhotosUI
 
 struct BienJoueView: View {
     let quete: Quete
@@ -23,14 +24,21 @@ struct BienJoueView: View {
     // Le texte tapé dans « Note pour ton carnet »
     @State private var note = ""
 
+    // La photo choisie dans la galerie, puis la photo elle-même (nil = pas de photo)
+    @State private var selectionGalerie: PhotosPickerItem?
+    @State private var photo: Data?
+
     // Nombre de quêtes de la semaine en comptant celle-ci (ex : 1 / 2)
     private var numeroDeLaSemaine: Int {
         min(quetes.filter(\.faiteCetteSemaine).count + 1, 2)
     }
 
-    // On ne peut enregistrer qu'un souvenir avec du texte
+    // On ne peut enregistrer qu'un souvenir avec du texte ou une photo
     private var noteVide: Bool {
         note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+    private var souvenirVide: Bool {
+        noteVide && photo == nil
     }
 
     private var dateDuJour: String {
@@ -47,7 +55,6 @@ struct BienJoueView: View {
                     .foregroundStyle(Color("menthe"))
                 zonePhoto
                 zoneNote
-                placerSurLaCarte
             }
             .padding(20)
         }
@@ -98,22 +105,49 @@ struct BienJoueView: View {
         }
     }
 
-    // La photo n'est pas encore possible (à voir avec Litan) : zone affichée, désactivée
+    // Toucher la zone ouvre la galerie ; la photo choisie s'affiche dedans
     private var zonePhoto: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "camera")
-                .font(.title2)
-            Text("Ajoute une photo ou une vidéo")
-                .font(.headline)
-            Text("Bientôt disponible")
-                .font(.caption.monospaced())
+        PhotosPicker(selection: $selectionGalerie, matching: .images) {
+            if let photo, let image = UIImage(data: photo) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .overlay(alignment: .bottomTrailing) {
+                        Label("Changer", systemImage: "photo")
+                            .font(.caption.bold())
+                            .foregroundStyle(Color("fondGlitch"))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color("menthe"), in: Capsule())
+                            .padding(10)
+                    }
+            } else {
+                VStack(spacing: 12) {
+                    Image(systemName: "camera")
+                        .font(.title2)
+                    Text("Ajoute une photo")
+                        .font(.headline)
+                    Text("Depuis ta galerie")
+                        .font(.caption.monospaced())
+                }
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 28)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(Color("menthe").opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [5]))
+                }
+            }
         }
-        .foregroundStyle(.white.opacity(0.4))
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .overlay {
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [5]))
+        .buttonStyle(.plain)
+        // Quand on choisit une photo, on la charge
+        .onChange(of: selectionGalerie) { _, choix in
+            Task {
+                photo = try? await choix?.loadTransferable(type: Data.self)
+            }
         }
     }
 
@@ -141,29 +175,6 @@ struct BienJoueView: View {
         .background(Color("carteGlitch"), in: RoundedRectangle(cornerRadius: 16))
     }
 
-    // Le GPS n'est pas encore branché (à voir avec le groupe) : interrupteur désactivé
-    private var placerSurLaCarte: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "mappin")
-                .foregroundStyle(Color("menthe"))
-                .frame(width: 36, height: 36)
-                .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Placer sur la carte")
-                    .foregroundStyle(.white)
-                Text("Bientôt disponible")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.5))
-            }
-            Spacer()
-            Toggle("", isOn: .constant(false))
-                .labelsHidden()
-                .disabled(true)
-        }
-        .padding(14)
-        .overlay { RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.15)) }
-    }
-
     private var basDePage: some View {
         VStack(spacing: 12) {
             Text("Tes souvenirs restent privés.")
@@ -180,9 +191,9 @@ struct BienJoueView: View {
                     .padding()
                     .background(Color("menthe"), in: Capsule())
             }
-            // Grisé tant que la note est vide
-            .disabled(noteVide)
-            .opacity(noteVide ? 0.4 : 1)
+            // Grisé tant qu'il n'y a ni texte ni photo
+            .disabled(souvenirVide)
+            .opacity(souvenirVide ? 0.4 : 1)
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -196,14 +207,8 @@ struct BienJoueView: View {
         quete.dateFaite = .now
 
         // 2. +50 points pour l'aventurier : 100 points = 1 niveau
-        if let aventurier = aventuriers.first {
-            aventurier.aventures += 1
-            aventurier.progression += 0.5
-            if aventurier.progression >= 1 {
-                aventurier.niveau += 1
-                aventurier.progression -= 1   // on garde les points en trop
-            }
-        }
+        //    (le calcul est dans TitresAventurier.swift : validerUneQuete)
+        aventuriers.first?.validerUneQuete()
 
         // 3. Le souvenir est ajouté au Carnet (modèle Souvenir de Litan, pas modifié)
         let souvenir = Souvenir(
@@ -213,10 +218,14 @@ struct BienJoueView: View {
             latitude: 46.6,             // position provisoire (centre de la France)
             longitude: 1.9,             // en attendant le GPS
             icone: quete.icone,
-            photo: "",                  // pas encore de photo
+            photo: "",                  // pas d'image des Assets…
             texte: note.trimmingCharacters(in: .whitespacesAndNewlines)
         )
+        souvenir.photoChoisie = photo   // …mais la photo de la galerie, si elle existe
         contexte.insert(souvenir)
+
+        // On enregistre tout de suite (comme dans CompleterSouvenirView)
+        try? contexte.save()
 
         // 4. Retour à Quête du jour
         chemin.removeAll()

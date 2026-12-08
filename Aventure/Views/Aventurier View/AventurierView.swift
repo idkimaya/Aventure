@@ -93,6 +93,7 @@ struct AventurierView: View {
 
                         NavigationLink {
                             Text("Classement et récompences")
+                                .placePourTabBar()
                         } label: {
                             
                             ReglageIconView(icone: "trophy", titre: "Classement et récompences")
@@ -102,6 +103,7 @@ struct AventurierView: View {
 
                         NavigationLink {
                             ReglageView()
+                                .placePourTabBar()
                         } label: {
                             ReglageIconView(icone: "shield", titre: "Réglages et confidentialité")
                         }

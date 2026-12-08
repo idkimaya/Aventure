@@ -48,7 +48,7 @@ struct AccueilReposView: View {
                 // Niveau 3 : les infos pratiques, regroupées sur une ligne, même style
                 HStack(spacing: 8) {
                     // Écrit en dur : à relier au nombre de quêtes faites aujourd'hui
-                    Pastille2(texte: "2 / 2 quêtes")
+                    Pastille2(texte: "2 / 2 Aventures")
 
                     // ⚠️ Écrit en dur pour la maquette : à remplacer par un COMPTE À REBOURS
                     // (ex. « Retour dans 14 h 20 »), calculé à partir d'autres variables :

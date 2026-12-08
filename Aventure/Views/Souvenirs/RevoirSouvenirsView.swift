@@ -18,9 +18,6 @@ struct RevoirSouvenirsView: View {
     // Le souvenir affiché en ce moment (sert au compteur « 2 / 5 »)
     @State private var souvenirVisible: PersistentIdentifier?
 
-    // Pour fermer l'écran
-    @Environment(\.dismiss) private var fermer
-
     // Numéro de la carte affichée (1 pour la première)
     var numero: Int {
         let position = souvenirs.firstIndex { $0.id == souvenirVisible } ?? 0
@@ -30,22 +27,10 @@ struct RevoirSouvenirsView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 24) {
-                // Le titre, et le bouton pour fermer
-                HStack {
-                    TitreGlitch(texte: "Carnet de souvenirs")
-                    Spacer()
-                    Button {
-                        fermer()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.headline)
-                            .foregroundStyle(.white.opacity(0.8))
-                            .frame(width: 44, height: 44)
-                            .background(.white.opacity(0.1), in: Circle())
-                    }
-                    .accessibilityLabel("Fermer")
-                }
-                .padding(.horizontal, 32)
+                // Le titre (pas de bouton fermer : c'est un onglet,
+                // et depuis l'écran de repos on ferme en glissant vers le bas)
+                TitreGlitch(texte: "Carnet de souvenirs")
+                    .padding(.horizontal, 32)
 
                 // Les cartes, qu'on fait glisser de gauche à droite
                 ScrollView(.horizontal) {
@@ -53,6 +38,7 @@ struct RevoirSouvenirsView: View {
                         ForEach(souvenirs) { souvenir in
                             NavigationLink {
                                 CompleterSouvenirView(souvenir: souvenir)
+                                    .placePourTabBar()
                             } label: {
                                 CarteSouvenir(souvenir: souvenir)
                             }

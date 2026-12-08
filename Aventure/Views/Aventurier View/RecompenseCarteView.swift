@@ -12,6 +12,8 @@ struct RecompenseCarteView: View {
     let titre: String
     let sousTitre: String
     let debloque: Bool
+    // false = pas encore d'image à télécharger : on cache la flèche
+    var telechargeable = true
 
     var body: some View {
         HStack(spacing: 14) {
@@ -31,7 +33,7 @@ struct RecompenseCarteView: View {
                     .foregroundStyle(.gray)
             }
             Spacer()
-            if debloque {
+            if debloque && telechargeable {
                 Image(systemName: "arrow.down.circle")
                     .font(.title2)
                     .foregroundStyle(Color.menthe)

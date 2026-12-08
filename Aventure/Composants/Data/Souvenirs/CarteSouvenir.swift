@@ -18,8 +18,8 @@ struct CarteSouvenir: View {
         Color.carteGlitch
             .overlay {
                 if !souvenir.aUnePhoto {
-                    // Souvenir sans photo : on montre son icône à la place
-                    Image(systemName: souvenir.icone)
+                    // Souvenir sans photo : la même icône pour tous
+                    Image(systemName: Souvenir.iconeSansPhoto)
                         .font(.system(size: 64))
                         .foregroundStyle(.menthe.opacity(0.6))
                 } else {

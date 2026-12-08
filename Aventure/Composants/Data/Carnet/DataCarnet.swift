@@ -27,6 +27,9 @@ class Souvenir {
         return Image(photo)
     }
 
+    // L'icône montrée à la place de la photo, la même pour tous les souvenirs sans photo
+    static let iconeSansPhoto = "photo"
+
     // true = le souvenir a une photo (choisie ou dans les Assets)
     var aUnePhoto: Bool {
         photoChoisie != nil || !photo.isEmpty
