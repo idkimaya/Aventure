@@ -42,17 +42,32 @@ class Quete {
     // Le jour où la quête a été validée (nil = pas encore faite)
     var dateFaite: Date? = nil
 
-    // true si la quête a été validée pendant la semaine en cours (du lundi au dimanche)
+    // true si la quête a été validée pendant la semaine en cours
+    // (une semaine va du lundi 9 h au lundi suivant 9 h)
     var faiteCetteSemaine: Bool {
         guard let dateFaite else { return false }
         return Quete.memeSemaine(dateFaite, .now)
     }
 
-    // Deux dates sont-elles dans la même semaine ? (la semaine commence le lundi)
+    // Le prochain renouvellement des quêtes : le prochain lundi à 9 h
+    // (si on est lundi à 8 h, c'est aujourd'hui à 9 h ; lundi à 10 h, c'est dans 7 jours)
+    static func prochainRenouvellement(apres date: Date = .now) -> Date {
+        let calendrier = Calendar(identifier: .gregorian)
+        let lundi9h = DateComponents(hour: 9, minute: 0, second: 0, weekday: 2)  // 2 = lundi
+        return calendrier.nextDate(after: date, matching: lundi9h, matchingPolicy: .nextTime)
+            ?? date.addingTimeInterval(7 * 24 * 3600)
+    }
+
+    // Le début de la semaine en cours : le dernier lundi à 9 h
+    static func debutDeSemaine(pour date: Date) -> Date {
+        let calendrier = Calendar(identifier: .gregorian)
+        let prochain = prochainRenouvellement(apres: date)
+        return calendrier.date(byAdding: .day, value: -7, to: prochain) ?? prochain
+    }
+
+    // Deux dates sont-elles dans la même semaine ? (la semaine commence le lundi à 9 h)
     static func memeSemaine(_ a: Date, _ b: Date) -> Bool {
-        var calendrier = Calendar(identifier: .gregorian)
-        calendrier.firstWeekday = 2  // 2 = lundi
-        return calendrier.isDate(a, equalTo: b, toGranularity: .weekOfYear)
+        debutDeSemaine(pour: a) == debutDeSemaine(pour: b)
     }
 
     init(type: TypeQuete, niveau: Int, titre: String, consigne: String, icone: String,

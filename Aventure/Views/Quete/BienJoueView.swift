@@ -3,8 +3,8 @@
 //  Aventure
 //
 //  Écran « Bien joué ! » : la quête est finie, on garde un souvenir.
-//  C'est « Enregistrer le souvenir » qui valide la quête (+50 points)
-//  et ajoute le souvenir au Carnet. « Passer » revient sans rien valider.
+//  « Enregistrer le souvenir » valide la quête (+50 points) et ajoute
+//  le souvenir au Carnet. « Passer » valide aussi la quête, mais sans souvenir.
 //
 
 import SwiftUI
@@ -27,6 +27,11 @@ struct BienJoueView: View {
     // La photo choisie dans la galerie, puis la photo elle-même (nil = pas de photo)
     @State private var selectionGalerie: PhotosPickerItem?
     @State private var photo: Data?
+
+    // Le niveau qu'on vient d'atteindre (nil = pas de nouveau niveau).
+    // Dès qu'il a une valeur, l'écran NiveauSuperieurView s'ouvre :
+    // ça arrive à la 2e quête validée (2 quêtes = 1 niveau).
+    @State private var niveauAtteint: BadgeAffiche?
 
     // Nombre de quêtes de la semaine en comptant celle-ci (ex : 1 / 2)
     private var numeroDeLaSemaine: Int {
@@ -63,6 +68,12 @@ struct BienJoueView: View {
         // Pas de bouton retour : on sort avec « Passer » ou « Enregistrer »
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
+        // L'écran « Niveau atteint ! » (plein écran). En le fermant
+        // (« Retour aux quêtes »), on revient à la page Quête du jour.
+        .fullScreenCover(item: $niveauAtteint, onDismiss: { chemin.removeAll() }) { atteint in
+            NiveauSuperieurView(niveau: atteint.id,
+                                aventures: aventuriers.first?.aventures ?? 0)
+        }
     }
 
     // MARK: - Les morceaux de l'écran
@@ -75,7 +86,7 @@ struct BienJoueView: View {
                     .foregroundStyle(Color("menthe"))
                 Spacer()
                 Button("Passer") {
-                    chemin.removeAll()   // retour à Quête du jour, rien n'est validé
+                    validerLaQuete()   // la quête compte, mais pas de souvenir au Carnet
                 }
                 .foregroundStyle(.white.opacity(0.6))
             }
@@ -203,14 +214,7 @@ struct BienJoueView: View {
     // MARK: - Enregistrer
 
     private func enregistrerLeSouvenir() {
-        // 1. La quête est validée aujourd'hui
-        quete.dateFaite = .now
-
-        // 2. +50 points pour l'aventurier : 100 points = 1 niveau
-        //    (le calcul est dans TitresAventurier.swift : validerUneQuete)
-        aventuriers.first?.validerUneQuete()
-
-        // 3. Le souvenir est ajouté au Carnet (modèle Souvenir de Litan, pas modifié)
+        // Le souvenir est ajouté au Carnet (modèle Souvenir de Litan, pas modifié)
         let souvenir = Souvenir(
             titre: quete.titre,
             ville: "Lieu à préciser",   // pas encore de GPS
@@ -224,11 +228,32 @@ struct BienJoueView: View {
         souvenir.photoChoisie = photo   // …mais la photo de la galerie, si elle existe
         contexte.insert(souvenir)
 
-        // On enregistre tout de suite (comme dans CompleterSouvenirView)
+        // Puis la quête est validée (comme avec « Passer »)
+        validerLaQuete()
+    }
+
+    // Valide la quête, avec ou sans souvenir (« Enregistrer » ou « Passer »)
+    private func validerLaQuete() {
+        // 1. La quête est validée aujourd'hui
+        quete.dateFaite = .now
+
+        // 2. +50 points pour l'aventurier : 100 points = 1 niveau
+        //    (le calcul est dans TitresAventurier.swift : validerUneQuete)
+        let niveauAvant = aventuriers.first?.niveau ?? 1
+        aventuriers.first?.validerUneQuete()
+        let niveauApres = aventuriers.first?.niveau ?? 1
+
+        // 3. On enregistre tout de suite (comme dans CompleterSouvenirView)
         try? contexte.save()
 
-        // 4. Retour à Quête du jour
-        chemin.removeAll()
+        // 4. Nouveau niveau (2e quête) : on montre l'écran « Niveau atteint ! »,
+        //    le retour à Quête du jour se fera quand on le fermera.
+        //    Sinon (1re quête) : retour direct à Quête du jour.
+        if niveauApres > niveauAvant {
+            niveauAtteint = BadgeAffiche(id: niveauApres)
+        } else {
+            chemin.removeAll()
+        }
     }
 }
 

@@ -50,6 +50,9 @@ struct RootView: View {
             }
             // Après le safeAreaInset, pour couvrir aussi la zone sous la barre.
             .background(Color("fondGlitch").ignoresSafeArea())
+            // La musique de repos, ici et pas sur l'écran repos : elle continue
+            // quand on change d'onglet (invisible, voir MusiqueDeRepos.swift)
+            .background { MusiqueDeRepos() }
             // Une fois pour toute l'app : sheets et barres de navigation restent sombres.
             .preferredColorScheme(.dark)
     }
@@ -61,7 +64,7 @@ struct RootView: View {
     private var page: some View {
         switch onglet {
         case .quete:      QueteDuJourView(onglet: $onglet, espaceSelection: espaceSelection)
-        case .carnet:     CarnetView(onglet: $onglet, espaceSelection: espaceSelection)
+        case .carnet:     RevoirSouvenirsView()
         case .aventurier: AventurierView(onglet: $onglet, espaceSelection: espaceSelection)
         }
     }

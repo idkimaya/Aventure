@@ -22,8 +22,8 @@ class Aventurier {
         self.progression = progression
     }
 
-    // Profil d'exemple (créé au premier lancement)
+    // Profil de départ (créé au premier lancement) : niveau 1, barre vide, aucune aventure
     static func exemple() -> Aventurier {
-        Aventurier(niveau: 1, rang: "Guerrier débutant", aventures: 3, progression: 0.3)
+        Aventurier(niveau: 1, rang: Aventurier.titre(pourNiveau: 1), aventures: 0, progression: 0)
     }
 }

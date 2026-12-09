@@ -22,6 +22,14 @@ struct ExplorationView: View {
     // true = l'alerte « Abandonner la quête ? » est affichée
     @State private var confirmerAbandon = false
 
+    // La musique de la quête (dossier « Sons »). Elle continue quand on range
+    // le téléphone (écran verrouillé), puisque l'écran dit « Range ton téléphone ».
+    @State private var musique = LecteurMusique(fichier: "MusiqueAventure", extensionFichier: "mp3",
+                                                enArrierePlan: true)
+
+    // Musique en pause ou non : le choix est gardé pour les prochaines quêtes
+    @AppStorage("musiqueQueteActive") private var musiqueActive = true
+
     init(quete: Quete, chemin: Binding<[EtapeQuete]>) {
         self.quete = quete
         self._chemin = chemin
@@ -45,6 +53,15 @@ struct ExplorationView: View {
         // Pas de bouton retour : on sort avec « Abandonner » ou « J'ai trouvé ! »
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
+        // La musique joue pendant la quête, et s'arrête quand on quitte l'écran
+        // (« J'ai trouvé ! » ou « Abandonner »)
+        .onAppear {
+            if musiqueActive { musique.jouer() }
+        }
+        .onDisappear { musique.arreter() }
+        .onChange(of: musiqueActive) { _, active in
+            if active { musique.jouer() } else { musique.arreter() }
+        }
         .alert("Abandonner la quête ?", isPresented: $confirmerAbandon) {
             Button("Abandonner", role: .destructive) {
                 chemin.removeAll()   // retour direct à Quête du jour
@@ -57,7 +74,7 @@ struct ExplorationView: View {
 
     // MARK: - Les morceaux de l'écran
 
-    // « ● en exploration · 14:32 » à gauche, « Abandonner » à droite
+    // « ● en exploration · 14:32 » à gauche, puis le bouton musique et « Abandonner » à droite
     private var barreDuHaut: some View {
         HStack {
             HStack(spacing: 6) {
@@ -76,6 +93,19 @@ struct ExplorationView: View {
             .overlay { Capsule().stroke(Color("menthe")) }
 
             Spacer()
+
+            // Met la musique en pause / la relance (elle reprend là où elle s'était arrêtée)
+            Button {
+                musiqueActive.toggle()
+            } label: {
+                Image(systemName: musiqueActive ? "pause.fill" : "play.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 36, height: 36)
+                    .background(.white.opacity(0.1), in: Circle())
+            }
+            .accessibilityLabel(musiqueActive ? "Mettre la musique en pause" : "Relancer la musique")
 
             Button("Abandonner") { confirmerAbandon = true }
                 .foregroundStyle(.white.opacity(0.6))

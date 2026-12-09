@@ -40,7 +40,7 @@ struct StatCarteView: View {
 }
 
 #Preview {
-    StatCarteView(stat: StatAventurier(valeur: "12", libelle: "aventures"))
+    StatCarteView(stat: StatAventurier(valeur: "12", libelle: "quêtes"))
         .padding()
         .background(Color.fondGlitch)
 }

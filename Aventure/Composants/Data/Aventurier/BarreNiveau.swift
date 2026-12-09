@@ -24,7 +24,7 @@ struct BarreNiveau: View {
                 Text("Niveau \(aventurier.niveau) · \(aventurier.rang)")
                     .foregroundStyle(.white)
                 Spacer()
-                Text("\(aventurier.aventures) aventures")
+                Text("\(aventurier.aventures) \(aventurier.aventures > 1 ? "quêtes" : "quête")")
                     .foregroundStyle(.menthe)
             }
             .font(.subheadline)

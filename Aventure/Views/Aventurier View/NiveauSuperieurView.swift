@@ -5,9 +5,8 @@
 //  L'écran « Bien joué ! » qui s'ouvre à CHAQUE nouveau niveau :
 //  le nombre d'aventures, la barre pleine (2 / 2 aventures), et la récompense du niveau.
 //
-//  Pour l'instant, il est branché seulement sur la page Recrue (ProgressionView),
-//  avec le bouton de test « +1 quête ». Il n'est PAS encore branché aux vraies
-//  quêtes (BienJoueView) : on le fera plus tard.
+//  Il s'ouvre après la 2e quête validée (BienJoueView, « Enregistrer le souvenir »),
+//  et aussi avec le bouton de test « +1 quête » de la page Recrue (ProgressionView).
 //
 
 import SwiftUI
@@ -59,7 +58,7 @@ struct NiveauSuperieurView: View {
                 Text("\(aventures)")
                     .font(.system(size: 64, weight: .bold))
                     .foregroundStyle(.menthe)
-                Text(aventures > 1 ? "aventures" : "aventure")
+                Text(aventures > 1 ? "quêtes" : "quête")
                     .font(.title3)
                     .foregroundStyle(.white.opacity(0.6))
             }
@@ -95,7 +94,7 @@ struct NiveauSuperieurView: View {
                 Spacer()
                 // Les aventures du niveau : il en faut 2 pour passer un niveau,
                 // donc « 2 / 2 aventures » = la barre est pleine
-                Text("\(Aventurier.quetesParNiveau) / \(Aventurier.quetesParNiveau) aventures")
+                Text("\(Aventurier.quetesParNiveau) / \(Aventurier.quetesParNiveau) quêtes")
                     .font(.subheadline)
                     .foregroundStyle(.menthe)
             }

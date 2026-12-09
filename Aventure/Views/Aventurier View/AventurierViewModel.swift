@@ -45,11 +45,11 @@ struct AventurierViewModel {
     
     // ce qui va etre repris dans la View
     var titreProgression: String {
-            "Tu es à \(aventuresRestantes) aventure\(aventuresRestantes > 1 ? "s" : "") du niveau \(niveau)"
+            "Tu es à \(aventuresRestantes) quête\(aventuresRestantes > 1 ? "s" : "") du niveau \(niveau)"
         }
     
     var detailProgression: String {
-           "\(points) / \(seuil) pts · puis \(aventuresParNiveau) aventures de plus pour le niveau \(niveau + 1)."
+           "\(points) / \(seuil) pts · puis \(aventuresParNiveau) quêtes de plus pour le niveau \(niveau + 1)."
        }
     
     func estVerrouillee(_ recompense: Recompense) -> Bool {
@@ -58,7 +58,7 @@ struct AventurierViewModel {
     
     func detail(_ recompense: Recompense) -> String {
           if estVerrouillee(recompense) {
-              return "À \(recompense.pointsRequis) points (\(recompense.pointsRequis / pointsParAventure) aventures)"
+              return "À \(recompense.pointsRequis) points (\(recompense.pointsRequis / pointsParAventure) quêtes)"
           }
           return "Image à télécharger au niveau \(recompense.id)"
       }

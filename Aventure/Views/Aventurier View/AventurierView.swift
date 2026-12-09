@@ -24,7 +24,8 @@ struct AventurierView: View {
 
         private var stats: [StatAventurier] {
             [
-                StatAventurier(valeur: "\(aventurier?.aventures ?? 0)", libelle: "aventures"),
+                StatAventurier(valeur: "\(aventurier?.aventures ?? 0)",
+                               libelle: (aventurier?.aventures ?? 0) > 1 ? "quêtes" : "quête"),
                 StatAventurier(valeur: "\(souvenirs.count)", libelle: "souvenirs"),
             ]
         }

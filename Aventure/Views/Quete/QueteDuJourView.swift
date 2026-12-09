@@ -28,6 +28,14 @@ struct QueteDuJourView: View {
     // La quête choisie (entourée en vert)
     @State private var queteChoisie: Quete?
 
+    // Les explications déjà vues (gardées même après avoir fermé l'app) :
+    // on ne montre la page d'explication qu'une fois par type de quête
+    @AppStorage("explicationSpatialeVue") private var explicationSpatialeVue = false
+    @AppStorage("explicationCognitiveVue") private var explicationCognitiveVue = false
+
+    // Le type de quête à expliquer (non nil = la page d'explication est ouverte)
+    @State private var typeAExpliquer: TypeQuete?
+
     // La liste des écrans ouverts par-dessus cette page.
     // La vider = revenir directement ici (ex : « Abandonner »).
     @State private var chemin: [EtapeQuete] = []
@@ -54,15 +62,11 @@ struct QueteDuJourView: View {
         return !queteChoisie.faiteCetteSemaine
     }
 
-    // La date du jour, ex : « [ mercredi 2 déc. ] »
-    private var dateDuJour: String {
-        Date.now.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)
-            .locale(Locale(identifier: "fr_FR")))
-    }
-
     var body: some View {
         NavigationStack(path: $chemin) {
-            Group {
+            // La page se redessine toute seule lundi à 9 h : l'écran repos laisse
+            // alors la place aux nouvelles quêtes, même si l'app est restée ouverte
+            TimelineView(.explicit([Quete.prochainRenouvellement()])) { _ in
                 if semaineTerminee {
                     // Les 2 glitchs de la semaine sont faits : écran repos de Litan
                     AccueilReposView()
@@ -105,6 +109,10 @@ struct QueteDuJourView: View {
             }
         }
         .tint(Color("menthe"))  // bouton retour en vert menthe
+        // La page « C'est quoi, une quête spatiale / cognitive ? »
+        .sheet(item: $typeAExpliquer) { type in
+            ExplicationTypeQueteView(type: type)
+        }
         .task { remplirSiVide() }
     }
 
@@ -112,9 +120,6 @@ struct QueteDuJourView: View {
 
     private var enTete: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("[ \(dateDuJour) ]")
-                .font(.footnote.monospaced())
-                .foregroundStyle(Color("menthe"))
             Text("Quête du jour")
                 .font(.largeTitle.bold())
                 .foregroundStyle(.white)
@@ -130,14 +135,20 @@ struct QueteDuJourView: View {
                                estSelectionnee: quete == queteChoisie && !quete.faiteCetteSemaine)
                     .onTapGesture {
                         // Une quête déjà faite cette semaine ne peut pas être choisie
-                        if !quete.faiteCetteSemaine { queteChoisie = quete }
+                        guard !quete.faiteCetteSemaine else { return }
+                        queteChoisie = quete
+                        // 1re fois sur ce type de quête : on explique ce que c'est
+                        if !explicationDejaVue(quete.type) {
+                            marquerExplicationVue(quete.type)
+                            typeAExpliquer = quete.type
+                        }
                     }
             }
         }
     }
 
     private var messageRenouvellement: some View {
-        Label("Les quêtes se renouvellent lundi.", systemImage: "lock")
+        Label("Les quêtes se renouvellent lundi à 9 h.", systemImage: "lock")
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.7))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -162,6 +173,22 @@ struct QueteDuJourView: View {
         // Grisé tant qu'aucune quête (pas encore faite) n'est choisie
         .disabled(!peutDemarrer)
         .opacity(peutDemarrer ? 1 : 0.4)
+    }
+
+    // MARK: - Explication des types de quête
+
+    private func explicationDejaVue(_ type: TypeQuete) -> Bool {
+        switch type {
+        case .spatiale:  return explicationSpatialeVue
+        case .cognitive: return explicationCognitiveVue
+        }
+    }
+
+    private func marquerExplicationVue(_ type: TypeQuete) {
+        switch type {
+        case .spatiale:  explicationSpatialeVue = true
+        case .cognitive: explicationCognitiveVue = true
+        }
     }
 
     // MARK: - Données

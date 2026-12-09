@@ -2,7 +2,8 @@
 //  AccueilReposView.swift
 //  Aventure
 //
-//  Écran « Accueil en repos », affiché après la 3e quête du jour.
+//  Écran « Accueil en repos », affiché quand les 2 quêtes de la semaine sont faites,
+//  jusqu'au renouvellement du lundi 9 h (compte à rebours).
 //  But : faire comprendre que le cerveau a besoin d'une pause,
 //  et proposer deux choix : revoir ses souvenirs ou compléter un souvenir.
 //  La lune vient du court-métrage (plan 31 : « l'app affiche la lune », centrée).
@@ -22,9 +23,10 @@ struct AccueilReposView: View {
     // true = la liste « Compléter un souvenir » est affichée
     @State private var montrerCompleter = false
 
-    // Musique d'ambiance : le choix (activée ou non) est gardé même si on ferme l'app
+    // Musique d'ambiance : le choix (activée ou non) est gardé même si on ferme l'app.
+    // La musique elle-même est jouée par MusiqueDeRepos (sur RootView), pour continuer
+    // quand on change d'onglet ; ce bouton ne fait que changer le réglage.
     @AppStorage("musiqueReposActive") private var musiqueActive = true
-    @State private var musique = LecteurMusique(fichier: "MusiqueRepos")
 
     var body: some View {
         VStack(spacing: 0) {
@@ -48,16 +50,13 @@ struct AccueilReposView: View {
                 // Niveau 3 : les infos pratiques, regroupées sur une ligne, même style
                 HStack(spacing: 8) {
                     // Écrit en dur : à relier au nombre de quêtes faites aujourd'hui
-                    Pastille2(texte: "2 / 2 Aventures")
+                    Pastille2(texte: "2 / 2 Quêtes")
 
-                    // ⚠️ Écrit en dur pour la maquette : à remplacer par un COMPTE À REBOURS
-                    // (ex. « Retour dans 14 h 20 »), calculé à partir d'autres variables :
-                    //  - l'heure actuelle (Date.now), qui avance toute seule ;
-                    //  - l'heure de déblocage des quêtes (le lendemain à 9 h) ;
-                    //  - le nombre de quêtes faites aujourd'hui (l'écran de repos s'affiche après la 3e).
-                    // Temps restant = heure de déblocage - heure actuelle.
-                    // En SwiftUI : Text(timerInterval: .now...deblocage) ou une TimelineView.
-                    Pastille2(texte: "Retour demain 9 h")
+                    // Compte à rebours jusqu'au renouvellement des quêtes (lundi 9 h).
+                    // La TimelineView redessine le texte toutes les secondes.
+                    TimelineView(.periodic(from: .now, by: 1)) { contexte in
+                        Pastille2(texte: "Retour dans \(tempsRestant(depuis: contexte.date))")
+                    }
                 }
             }
 
@@ -110,16 +109,6 @@ struct AccueilReposView: View {
             .padding(.top, 8)
         }
         .background(.fondGlitch)
-        // La musique joue quand l'écran est affiché, et s'arrête quand on le quitte
-        .onAppear {
-            if musiqueActive { musique.jouer() }
-        }
-        .onDisappear {
-            musique.arreter()
-        }
-        .onChange(of: musiqueActive) { _, active in
-            if active { musique.jouer() } else { musique.arreter() }
-        }
         // Les souvenirs s'ouvrent par-dessus ; on ferme avec la croix ou en glissant vers le bas
         .sheet(isPresented: $montrerSouvenirs) {
             RevoirSouvenirsView()
@@ -128,6 +117,24 @@ struct AccueilReposView: View {
         // La liste des souvenirs à compléter, par-dessus aussi
         .sheet(isPresented: $montrerCompleter) {
             ChoisirSouvenirView()
+        }
+    }
+
+    // Le temps qui reste avant lundi 9 h, ex : « 4 j 23 h », « 5 h 12 min », « 12 min 30 s »
+    func tempsRestant(depuis maintenant: Date) -> String {
+        let renouvellement = Quete.prochainRenouvellement(apres: maintenant)
+        let secondes = max(Int(renouvellement.timeIntervalSince(maintenant)), 0)
+        let jours = secondes / 86_400
+        let heures = (secondes % 86_400) / 3_600
+        let minutes = (secondes % 3_600) / 60
+        let resteSecondes = secondes % 60
+
+        if jours > 0 {
+            return "\(jours) j \(heures) h"
+        } else if heures > 0 {
+            return "\(heures) h \(minutes) min"
+        } else {
+            return "\(minutes) min \(resteSecondes) s"
         }
     }
 }
