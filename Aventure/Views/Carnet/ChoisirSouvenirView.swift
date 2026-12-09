@@ -42,7 +42,7 @@ struct ChoisirSouvenirView: View {
                 .listRowBackground(Color.carteGlitch)
             }
             .scrollContentBackground(.hidden)
-            .background(.fondGlitch)
+            .fondAvecGlitch()
             .navigationTitle("Compléter un souvenir")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

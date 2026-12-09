@@ -18,6 +18,10 @@ struct NiveauSuperieurView: View {
     // Le nombre total d'aventures (quêtes validées) de l'utilisateur
     let aventures: Int
 
+    // true = un souvenir vient d'être enregistré dans le carnet.
+    // false = la quête a été validée avec « Passer » (ou le bouton de test) : pas de souvenir.
+    var avecSouvenir = false
+
     // Pour fermer l'écran
     @Environment(\.dismiss) private var fermer
 
@@ -43,12 +47,11 @@ struct NiveauSuperieurView: View {
                 .overlay(Circle().stroke(Color.menthe, lineWidth: 2))
                 .accessibilityHidden(true)
 
-            Text("Bien joué !")
-                .font(.largeTitle.bold())
-                .foregroundStyle(.white)
+            TitreGlitch(texte: "Bien joué !")
                 .padding(.top, 28)
 
-            Text("Ton moment est gardé dans ton carnet.")
+            Text(avecSouvenir ? "Ton moment est gardé dans ton carnet."
+                              : "Ta quête compte, même sans souvenir.")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.6))
                 .padding(.top, 6)
@@ -73,14 +76,10 @@ struct NiveauSuperieurView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.fondGlitch.ignoresSafeArea())
-        // L'image du badge en grand (comme sur la page Recrue)
+        .fondAvecGlitch()
+        // Le badge en grand, avec les vraies stats, à enregistrer ou partager
         .sheet(isPresented: $montrerBadge) {
-            Image("badgeNiveau\(numeroImage)")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.fondGlitch)
+            FeuilleRecompense(niveau: niveau, aventures: aventures)
         }
     }
 

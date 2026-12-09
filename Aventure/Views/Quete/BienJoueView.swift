@@ -33,6 +33,14 @@ struct BienJoueView: View {
     // ça arrive à la 2e quête validée (2 quêtes = 1 niveau).
     @State private var niveauAtteint: BadgeAffiche?
 
+    // true dès que la quête est validée : un 2e toucher (double-tap sur « Passer »
+    // ou « Enregistrer » pendant l'animation de retour) ne redonne pas +50 points
+    @State private var dejaValidee = false
+
+    // true = la quête a été validée avec un souvenir (« Enregistrer »), false = « Passer ».
+    // Sert au message de l'écran « Niveau atteint ! ».
+    @State private var souvenirEnregistre = false
+
     // Nombre de quêtes de la semaine en comptant celle-ci (ex : 1 / 2)
     private var numeroDeLaSemaine: Int {
         min(quetes.filter(\.faiteCetteSemaine).count + 1, 2)
@@ -63,7 +71,7 @@ struct BienJoueView: View {
             }
             .padding(20)
         }
-        .background(Color("fondGlitch"))
+        .fondAvecGlitch()
         .safeAreaInset(edge: .bottom) { basDePage }
         // Pas de bouton retour : on sort avec « Passer » ou « Enregistrer »
         .navigationBarBackButtonHidden()
@@ -72,7 +80,8 @@ struct BienJoueView: View {
         // (« Retour aux quêtes »), on revient à la page Quête du jour.
         .fullScreenCover(item: $niveauAtteint, onDismiss: { chemin.removeAll() }) { atteint in
             NiveauSuperieurView(niveau: atteint.id,
-                                aventures: aventuriers.first?.aventures ?? 0)
+                                aventures: aventuriers.first?.aventures ?? 0,
+                                avecSouvenir: souvenirEnregistre)
         }
     }
 
@@ -89,30 +98,20 @@ struct BienJoueView: View {
                     validerLaQuete()   // la quête compte, mais pas de souvenir au Carnet
                 }
                 .foregroundStyle(.white.opacity(0.6))
+                .disabled(dejaValidee)
             }
 
-            Text("Bien joué !")
-                .font(.largeTitle.bold())
-                .foregroundStyle(.white)
+            TitreGlitch(texte: "Bien joué !")
             Text("Tu as changé de perspective.")
                 .foregroundStyle(.white.opacity(0.7))
 
-            // « 1 / 2 cette semaine » avec 2 petites barres
-            HStack(spacing: 8) {
-                Text("\(numeroDeLaSemaine) / 2 cette semaine")
-                HStack(spacing: 2) {
-                    ForEach(1...2, id: \.self) { numero in
-                        RoundedRectangle(cornerRadius: 1)
-                            .fill(numero <= numeroDeLaSemaine ? Color("menthe") : .white.opacity(0.2))
-                            .frame(width: 5, height: 12)
-                    }
-                }
-            }
-            .font(.caption.monospaced())
-            .foregroundStyle(Color("menthe"))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .overlay { Capsule().stroke(Color("menthe").opacity(0.6)) }
+            // « 1 / 2 cette semaine »
+            Text("\(numeroDeLaSemaine) / 2 cette semaine")
+                .font(.caption.monospaced())
+                .foregroundStyle(Color("menthe"))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .overlay { Capsule().stroke(Color("menthe").opacity(0.6)) }
         }
     }
 
@@ -202,8 +201,8 @@ struct BienJoueView: View {
                     .padding()
                     .background(Color("menthe"), in: Capsule())
             }
-            // Grisé tant qu'il n'y a ni texte ni photo
-            .disabled(souvenirVide)
+            // Grisé tant qu'il n'y a ni texte ni photo (et une fois la quête validée)
+            .disabled(souvenirVide || dejaValidee)
             .opacity(souvenirVide ? 0.4 : 1)
         }
         .padding(.horizontal, 20)
@@ -214,6 +213,9 @@ struct BienJoueView: View {
     // MARK: - Enregistrer
 
     private func enregistrerLeSouvenir() {
+        // Déjà validée : on n'ajoute pas un 2e souvenir identique au Carnet
+        guard !dejaValidee else { return }
+
         // Le souvenir est ajouté au Carnet (modèle Souvenir de Litan, pas modifié)
         let souvenir = Souvenir(
             titre: quete.titre,
@@ -227,6 +229,7 @@ struct BienJoueView: View {
         )
         souvenir.photoChoisie = photo   // …mais la photo de la galerie, si elle existe
         contexte.insert(souvenir)
+        souvenirEnregistre = true
 
         // Puis la quête est validée (comme avec « Passer »)
         validerLaQuete()
@@ -234,6 +237,10 @@ struct BienJoueView: View {
 
     // Valide la quête, avec ou sans souvenir (« Enregistrer » ou « Passer »)
     private func validerLaQuete() {
+        // Une seule validation par passage sur cet écran
+        guard !dejaValidee else { return }
+        dejaValidee = true
+
         // 1. La quête est validée aujourd'hui
         quete.dateFaite = .now
 

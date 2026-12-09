@@ -11,6 +11,7 @@ import SwiftData
 
 struct ExplorationView: View {
     let quete: Quete
+    let duree: Int   // en minutes, choisie sur l'écran Détail
 
     // Les écrans ouverts (vient de QueteDuJourView)
     @Binding var chemin: [EtapeQuete]
@@ -22,20 +23,13 @@ struct ExplorationView: View {
     // true = l'alerte « Abandonner la quête ? » est affichée
     @State private var confirmerAbandon = false
 
-    // La musique de la quête (dossier « Sons »). Elle continue quand on range
-    // le téléphone (écran verrouillé), puisque l'écran dit « Range ton téléphone ».
-    @State private var musique = LecteurMusique(fichier: "MusiqueAventure", extensionFichier: "mp3",
-                                                enArrierePlan: true)
-
-    // Musique en pause ou non : le choix est gardé pour les prochaines quêtes
-    @AppStorage("musiqueQueteActive") private var musiqueActive = true
-
-    init(quete: Quete, chemin: Binding<[EtapeQuete]>) {
+    init(quete: Quete, duree: Int, chemin: Binding<[EtapeQuete]>) {
         self.quete = quete
+        self.duree = duree
         self._chemin = chemin
         let maintenant = Date.now
         self._heureDeDebut = State(initialValue: maintenant)
-        self._heureDeFin = State(initialValue: maintenant.addingTimeInterval(Double(quete.duree) * 60))
+        self._heureDeFin = State(initialValue: maintenant.addingTimeInterval(Double(duree) * 60))
     }
 
     var body: some View {
@@ -49,19 +43,10 @@ struct ExplorationView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color("fondGlitch"))
+        .fondAvecGlitch()
         // Pas de bouton retour : on sort avec « Abandonner » ou « J'ai trouvé ! »
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
-        // La musique joue pendant la quête, et s'arrête quand on quitte l'écran
-        // (« J'ai trouvé ! » ou « Abandonner »)
-        .onAppear {
-            if musiqueActive { musique.jouer() }
-        }
-        .onDisappear { musique.arreter() }
-        .onChange(of: musiqueActive) { _, active in
-            if active { musique.jouer() } else { musique.arreter() }
-        }
         .alert("Abandonner la quête ?", isPresented: $confirmerAbandon) {
             Button("Abandonner", role: .destructive) {
                 chemin.removeAll()   // retour direct à Quête du jour
@@ -74,7 +59,7 @@ struct ExplorationView: View {
 
     // MARK: - Les morceaux de l'écran
 
-    // « ● en exploration · 14:32 » à gauche, puis le bouton musique et « Abandonner » à droite
+    // « ● en exploration · 14:32 » à gauche, puis « Abandonner » à droite
     private var barreDuHaut: some View {
         HStack {
             HStack(spacing: 6) {
@@ -94,27 +79,23 @@ struct ExplorationView: View {
 
             Spacer()
 
-            // Met la musique en pause / la relance (elle reprend là où elle s'était arrêtée)
+            // Bouton rose (couleur « bug » de la DA), même hauteur que la pastille à gauche
             Button {
-                musiqueActive.toggle()
+                confirmerAbandon = true
             } label: {
-                Image(systemName: musiqueActive ? "pause.fill" : "play.fill")
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.8))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 36, height: 36)
-                    .background(.white.opacity(0.1), in: Circle())
+                Text("Abandonner")
+                    .font(.footnote.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(Color("bug"), in: Capsule())
             }
-            .accessibilityLabel(musiqueActive ? "Mettre la musique en pause" : "Relancer la musique")
-
-            Button("Abandonner") { confirmerAbandon = true }
-                .foregroundStyle(.white.opacity(0.6))
         }
     }
 
     private var consigne: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("[ \(quete.titre.lowercased()) · \(quete.duree) min ]")
+            Text("[ \(quete.titre.lowercased()) · environ \(duree) minutes ]")
                 .font(.footnote.monospaced())
                 .foregroundStyle(Color("menthe"))
             Text(quete.consigne)
@@ -147,6 +128,8 @@ struct ExplorationView: View {
         }
     }
 
+    // Toujours actif : l'app sert de démo, on doit pouvoir valider une quête
+    // sans attendre la fin du compte à rebours (choix de l'équipe).
     private var boutonTrouve: some View {
         Button {
             chemin.append(.bienJoue(quete))
@@ -163,7 +146,7 @@ struct ExplorationView: View {
 
 #Preview {
     NavigationStack {
-        ExplorationView(quete: Quete.exemples()[3], chemin: .constant([]))  // « Prends la 3e rue à gauche »
+        ExplorationView(quete: Quete.exemples()[3], duree: 10, chemin: .constant([]))  // « Prends la 3e rue à gauche »
     }
     .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self], inMemory: true)
 }

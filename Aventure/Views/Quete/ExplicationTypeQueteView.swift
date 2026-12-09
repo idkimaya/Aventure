@@ -26,7 +26,7 @@ extension TypeQuete {
     var iconeExplication: String {
         switch self {
         case .spatiale:  return "map"
-        case .cognitive: return "brain.head.profile"
+        case .cognitive: return "brain"
         }
     }
 
@@ -36,12 +36,12 @@ extension TypeQuete {
         case .spatiale:
             return [
                 ("figure.walk", "Tu sors de chez toi et tu explores un endroit où tu ne vas jamais, juste à côté."),
-                ("eye", "Tu regardes autrement un trajet que tu fais tous les jours."),
+                ("binoculars", "Tu regardes autrement un trajet que tu fais tous les jours."),
                 ("sparkles", "Ton cerveau enregistre de nouveaux repères : c'est bon pour la mémoire et la curiosité.")
             ]
         case .cognitive:
             return [
-                ("hand.raised", "Tu changes une petite habitude : la main que tu utilises, ta façon de dire bonjour…"),
+                ("arrow.triangle.2.circlepath", "Tu changes une petite habitude : la main que tu utilises, ta façon de dire bonjour…"),
                 ("house", "Pas besoin de sortir : ça se fait souvent sur place, en quelques minutes."),
                 ("sparkles", "Briser un automatisme oblige ton cerveau à rester attentif et à créer de nouveaux chemins.")
             ]
@@ -58,22 +58,13 @@ struct ExplicationTypeQueteView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 // Étiquette du type, comme sur la carte
-                Text(type.rawValue)
-                    .font(.caption.monospaced())
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(type == .spatiale ? Color("menthe") : Color.indigo.opacity(0.4),
-                                in: Capsule())
-                    .foregroundStyle(type == .spatiale ? Color("fondGlitch") : .white)
+                EtiquetteTypeQuete(type: type)
 
                 Image(systemName: type.iconeExplication)
                     .font(.system(size: 44))
                     .foregroundStyle(Color("menthe"))
 
-                Text(type.titreExplication)
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
+                TitreGlitch(texte: type.titreExplication, surUneLigne: false)
 
                 Text(type.description)
                     .font(.title3)
@@ -99,7 +90,7 @@ struct ExplicationTypeQueteView: View {
             }
             .padding(24)
         }
-        .background(Color("fondGlitch"))
+        .fondAvecGlitch()
         // Le bouton reste collé en bas
         .safeAreaInset(edge: .bottom) {
             Button {

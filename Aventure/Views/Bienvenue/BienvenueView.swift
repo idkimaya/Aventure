@@ -13,6 +13,7 @@ struct BienvenueView: View {
         ZStack {
             Color("fondGlitch")
                 .ignoresSafeArea()
+            BandesGlitch()
 
             VStack(alignment: .leading, spacing: 0) {
                 

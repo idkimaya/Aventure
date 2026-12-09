@@ -32,47 +32,21 @@ struct RevoirSouvenirsView: View {
                 TitreGlitch(texte: "Carnet de souvenirs")
                     .padding(.horizontal, 32)
 
-                // Les cartes, qu'on fait glisser de gauche à droite
-                ScrollView(.horizontal) {
-                    HStack(spacing: 12) {
-                        ForEach(souvenirs) { souvenir in
-                            NavigationLink {
-                                CompleterSouvenirView(souvenir: souvenir)
-                                    .placePourTabBar()
-                            } label: {
-                                CarteSouvenir(souvenir: souvenir)
-                            }
-                            .buttonStyle(.plain)
-                            // Une carte = toute la largeur (moins les marges)…
-                            .containerRelativeFrame(.horizontal)
-                            // …et toute la hauteur qui reste entre le titre et le compteur
-                            .frame(maxHeight: .infinity)
-                            // Les cartes à côté sont un peu plus petites et sombres
-                            .scrollTransition { carte, phase in
-                                carte
-                                    .scaleEffect(phase.isIdentity ? 1 : 0.92)
-                                    .opacity(phase.isIdentity ? 1 : 0.5)
-                            }
-                        }
-                    }
-                    .scrollTargetLayout()
+                if souvenirs.isEmpty {
+                    // Pas encore de souvenir : on explique comment en avoir un
+                    // (avant : un compteur « 1 / 0 » tout seul au milieu)
+                    carnetVide
+                } else {
+                    cartes
                 }
-                // La carte s'arrête toujours bien au centre
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $souvenirVisible)
-                .scrollIndicators(.hidden)
-                .contentMargins(.horizontal, 32)
-
-                // Le compteur, discret, en police « code » (comme le reste de la DA)
-                Text("\(numero) / \(souvenirs.count)")
-                    .font(.system(.footnote, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.5))
-                    .frame(maxWidth: .infinity)
             }
             .padding(.top, 24)
             // Place laissée en bas pour la tab bar (environ sa hauteur), comme sur l'écran de repos.
             // Si la tab bar est une TabView classique, iOS laisse déjà cette place : remettre 24.
             .padding(.bottom, 100)
+            // Toute la hauteur de l'écran, même sans cartes : sinon le fond ne couvrait
+            // que le milieu et laissait deux bandes noires en haut et en bas
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background {
                 ZStack {
                     Color.fondGlitch.ignoresSafeArea()
@@ -83,6 +57,66 @@ struct RevoirSouvenirsView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .environment(\.colorScheme, .dark)
+    }
+
+    // Le carnet sans aucun souvenir
+    private var carnetVide: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "book.closed")
+                .font(.system(size: 56))
+                .foregroundStyle(.menthe.opacity(0.7))
+            Text("Ton carnet est encore vide")
+                .font(.title3.bold())
+                .foregroundStyle(.white)
+            Text("Termine une quête et garde un souvenir : il apparaîtra ici.")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.6))
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // Les cartes et le compteur « 2 / 5 »
+    private var cartes: some View {
+        VStack(spacing: 24) {
+            // Les cartes, qu'on fait glisser de gauche à droite
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(souvenirs) { souvenir in
+                        NavigationLink {
+                            CompleterSouvenirView(souvenir: souvenir)
+                                .placePourTabBar()
+                        } label: {
+                            CarteSouvenir(souvenir: souvenir)
+                        }
+                        .buttonStyle(.plain)
+                        // Une carte = toute la largeur (moins les marges)…
+                        .containerRelativeFrame(.horizontal)
+                        // …et toute la hauteur qui reste entre le titre et le compteur
+                        .frame(maxHeight: .infinity)
+                        // Les cartes à côté sont un peu plus petites et sombres
+                        .scrollTransition { carte, phase in
+                            carte
+                                .scaleEffect(phase.isIdentity ? 1 : 0.92)
+                                .opacity(phase.isIdentity ? 1 : 0.5)
+                        }
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            // La carte s'arrête toujours bien au centre
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $souvenirVisible)
+            .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, 32)
+
+            // Le compteur, discret, en police « code » (comme le reste de la DA)
+            Text("\(numero) / \(souvenirs.count)")
+                .font(.system(.footnote, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.5))
+                .frame(maxWidth: .infinity)
+        }
     }
 }
 

@@ -11,6 +11,8 @@ import SwiftUI
 struct TitreGlitch: View {
     let texte: String
     var taille: CGFloat = 34
+    // false pour un titre long (nom de quête, question…) : il passe à la ligne
+    var surUneLigne = true
 
     var body: some View {
         ZStack {
@@ -27,9 +29,11 @@ struct TitreGlitch: View {
         }
         .font(.system(size: taille, weight: .black))
         .multilineTextAlignment(.leading)
-        // Toujours sur une ligne : si le titre est trop long, il rapetisse un peu
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        // Sur une ligne : si le titre est trop long, il rapetisse un peu.
+        // Sinon il passe à la ligne normalement.
+        .lineLimit(surUneLigne ? 1 : nil)
+        .minimumScaleFactor(surUneLigne ? 0.6 : 1)
+        .fixedSize(horizontal: false, vertical: !surUneLigne)
         // VoiceOver ne lit le titre qu'une fois (et pas les 3 copies)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(texte)

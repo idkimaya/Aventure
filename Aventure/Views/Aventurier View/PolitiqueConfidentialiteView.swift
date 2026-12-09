@@ -13,16 +13,10 @@ struct PolitiqueConfidentialiteView: View {
     var body: some View {
         NavigationStack{
             ZStack{
-                Color.fondGlitch
-                    .ignoresSafeArea()
-                
                 ScrollView{
                     
                     VStack(alignment: .leading, spacing: 20){
-                        Text("Politique de confidentialité")
-                            .font(.title2)
-                            .bold()
-                            .foregroundStyle(.white)
+                        TitreGlitch(texte: "Politique de confidentialité", taille: 26, surUneLigne: false)
                         
                         Text("[ protection des données ]")
                             .font(.system(.caption, design: .monospaced))
@@ -70,6 +64,7 @@ struct PolitiqueConfidentialiteView: View {
                 }.padding()
                 
             }
+            .fondAvecGlitch()
         }.toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Fermer") {

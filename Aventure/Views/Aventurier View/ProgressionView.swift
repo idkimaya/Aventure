@@ -93,12 +93,10 @@ struct ProgressionView: View {
                 BandesGlitch()
             }
         }
+        // Le badge en grand, avec les vraies stats, à enregistrer ou partager
         .sheet(item: $badgeAffiche) { badge in
-            Image("badgeNiveau\(badge.id)")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.fondGlitch)
+            FeuilleRecompense(niveau: badge.id,
+                              aventures: aventuriers.first?.aventures ?? 0)
         }
         // L'écran « Bien joué ! » à chaque nouveau niveau (en plein écran)
         .fullScreenCover(item: $niveauAtteint) { atteint in

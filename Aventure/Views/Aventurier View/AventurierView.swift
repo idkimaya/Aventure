@@ -33,14 +33,8 @@ struct AventurierView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.fondGlitch
-                    .ignoresSafeArea()
-                
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("Aventurier")
-                        .font(.largeTitle)
-                        .bold()
-                        .foregroundStyle(.white)
+                    TitreGlitch(texte: "Aventurier")
                     
                     
                     HStack(spacing: 16) {
@@ -108,11 +102,9 @@ struct AventurierView: View {
                 .padding(.horizontal)
                 .padding(.top, 8)
             }
-            // Barre posée sur cette page seulement : dans le NavigationStack,
-            // donc absente des écrans poussés par-dessus.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
-            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .fondAvecGlitch()
+            // La tab bar n'est pas posée ici : RootView la dessine une seule fois pour toute l'app.
         }
     }
 }

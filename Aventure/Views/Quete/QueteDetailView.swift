@@ -15,15 +15,27 @@ struct QueteDetailView: View {
     // Les écrans ouverts (vient de QueteDuJourView)
     @Binding var chemin: [EtapeQuete]
 
+    // La durée choisie (on la change en touchant la pastille du temps)
+    @State private var dureeChoisie: Int
+
     // Pour revenir en arrière avec « Pas maintenant »
     @Environment(\.dismiss) private var retour
+
+    init(quete: Quete, chemin: Binding<[EtapeQuete]>) {
+        self.quete = quete
+        self._chemin = chemin
+        self._dureeChoisie = State(initialValue: quete.duree)
+    }
+
+    // Les durées proposées : 5, 10, 15 min (+ la durée prévue si elle est différente)
+    private var dureesPossibles: [Int] {
+        Array(Set([5, 10, 15, quete.duree])).sorted()
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text(quete.titre)
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(.white)
+                TitreGlitch(texte: quete.titre, surUneLigne: false)
 
                 infos
                 consigne
@@ -32,37 +44,33 @@ struct QueteDetailView: View {
             }
             .padding(20)
         }
-        .background(Color("fondGlitch"))
+        .fondAvecGlitch()
         // Les boutons restent collés en bas de l'écran
         .safeAreaInset(edge: .bottom) { boutons }
     }
 
     // MARK: - Les morceaux de l'écran
 
-    // Les 3 petites pastilles : durée, déplacement, énergie
+    // La pastille de durée : on la touche pour choisir 5, 10 ou 15 min
     private var infos: some View {
-        HStack(spacing: 8) {
-            PastilleQuete {
-                Label("\(quete.duree) min", systemImage: "timer")
+        Menu {
+            Picker("Durée", selection: $dureeChoisie) {
+                ForEach(dureesPossibles, id: \.self) { minutes in
+                    Text("\(minutes) min").tag(minutes)
+                }
             }
-            PastilleQuete {
-                Label(quete.deplacement,
-                      systemImage: quete.deplacement == "À pied" ? "figure.walk" : "house")
-            }
+        } label: {
             PastilleQuete {
                 HStack(spacing: 6) {
-                    Text("Énergie")
-                    // 4 petites barres : celles de l'énergie sont remplies
-                    HStack(spacing: 2) {
-                        ForEach(1...4, id: \.self) { numero in
-                            RoundedRectangle(cornerRadius: 1)
-                                .fill(numero <= quete.energie ? Color("menthe") : .white.opacity(0.2))
-                                .frame(width: 5, height: 12)
-                        }
-                    }
+                    Label("environ \(dureeChoisie) minutes", systemImage: "timer")
+                    // La petite flèche montre qu'on peut toucher pour changer
+                    Image(systemName: "chevron.down")
+                        .font(.caption2.bold())
                 }
             }
         }
+        .accessibilityLabel("Durée : environ \(dureeChoisie) minutes")
+        .accessibilityHint("Touche pour choisir une autre durée")
     }
 
     private var consigne: some View {
@@ -119,6 +127,8 @@ struct QueteDetailView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Fond plein : les bandes glitch du fond ne passent pas à travers le texte
+        .background(Color("fondGlitch"), in: RoundedRectangle(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.15))
         }
@@ -127,7 +137,7 @@ struct QueteDetailView: View {
     private var boutons: some View {
         VStack(spacing: 12) {
             Button {
-                chemin.append(.exploration(quete))
+                chemin.append(.exploration(quete, duree: dureeChoisie))
             } label: {
                 Text("Je relève le défi")
                     .font(.headline)
