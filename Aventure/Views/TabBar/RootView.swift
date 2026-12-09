@@ -36,18 +36,8 @@ struct RootView: View {
     // à l'autre. Une seule identité d'animation pour toute l'app.
     @Namespace private var espaceSelection
 
-    // La hauteur de la barre, mesurée, pour que les écrans poussés lui laissent la place
-    @State private var hauteurTabBar: CGFloat = 0
-
     var body: some View {
         page
-            .environment(\.hauteurTabBar, hauteurTabBar)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-                        hauteurTabBar = $0
-                    }
-            }
             // Après le safeAreaInset, pour couvrir aussi la zone sous la barre.
             .background(Color("fondGlitch").ignoresSafeArea())
             // La musique de repos, ici et pas sur l'écran repos : elle continue
@@ -57,43 +47,16 @@ struct RootView: View {
             .preferredColorScheme(.dark)
     }
 
-    // La barre n'est plus posée ici : chaque page principale la dessine
-    // elle-même, en haut de son NavigationStack. Résultat : elle reste
-    // sur les trois pages principales et disparaît sur les écrans de détail.
+    // La barre est posée par chaque page principale, en haut de son NavigationStack.
+    // Résultat : elle reste sur les trois pages principales et disparaît sur les
+    // écrans poussés (détail d'une quête, page d'un souvenir…).
     @ViewBuilder
     private var page: some View {
         switch onglet {
         case .quete:      QueteDuJourView(onglet: $onglet, espaceSelection: espaceSelection)
-        case .carnet:     RevoirSouvenirsView()
+        case .carnet:     RevoirSouvenirsView(onglet: $onglet, espaceSelection: espaceSelection)
         case .aventurier: AventurierView(onglet: $onglet, espaceSelection: espaceSelection)
         }
-    }
-}
-
-// MARK: - La place laissée à la barre
-
-// La safeAreaInset ci-dessus ne descend pas jusqu'aux écrans poussés
-// dans un NavigationStack (détail d'une quête, page d'un souvenir…) :
-// sans rien faire, la barre cache le bas de ces écrans.
-// Ces écrans réservent donc eux-mêmes la hauteur de la barre avec .placePourTabBar().
-extension EnvironmentValues {
-    @Entry var hauteurTabBar: CGFloat = 0
-}
-
-private struct PlacePourTabBar: ViewModifier {
-    @Environment(\.hauteurTabBar) private var hauteurTabBar
-
-    func body(content: Content) -> some View {
-        content.safeAreaInset(edge: .bottom, spacing: 0) {
-            Color.clear.frame(height: hauteurTabBar)
-        }
-    }
-}
-
-extension View {
-    // À mettre sur un écran poussé dans un NavigationStack, pour que la tab bar ne cache rien
-    func placePourTabBar() -> some View {
-        modifier(PlacePourTabBar())
     }
 }
 

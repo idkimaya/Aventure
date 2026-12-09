@@ -12,6 +12,12 @@ import SwiftUI
 import SwiftData
 
 struct RevoirSouvenirsView: View {
+    // La tab bar : l'onglet courant et l'identité d'animation partagée.
+    // Les deux valent nil quand l'écran est ouvert en feuille (depuis l'écran repos) :
+    // dans ce cas il n'y a pas de barre, la feuille couvre tout.
+    var onglet: Binding<Onglet>? = nil
+    var espaceSelection: Namespace.ID? = nil
+
     // Les souvenirs enregistrés, du plus récent au plus ancien
     @Query(sort: \Souvenir.date, order: .reverse) private var souvenirs: [Souvenir]
 
@@ -38,7 +44,6 @@ struct RevoirSouvenirsView: View {
                         ForEach(souvenirs) { souvenir in
                             NavigationLink {
                                 CompleterSouvenirView(souvenir: souvenir)
-                                    .placePourTabBar()
                             } label: {
                                 CarteSouvenir(souvenir: souvenir)
                             }
@@ -70,9 +75,7 @@ struct RevoirSouvenirsView: View {
                     .frame(maxWidth: .infinity)
             }
             .padding(.top, 24)
-            // Place laissée en bas pour la tab bar (environ sa hauteur), comme sur l'écran de repos.
-            // Si la tab bar est une TabView classique, iOS laisse déjà cette place : remettre 24.
-            .padding(.bottom, 100)
+            // La place du bas est fournie par le safeAreaInset de la barre.
             .background {
                 ZStack {
                     Color.fondGlitch.ignoresSafeArea()
@@ -81,12 +84,23 @@ struct RevoirSouvenirsView: View {
             }
             // Pas de barre en haut sur cet écran (le titre et le bouton suffisent)
             .toolbar(.hidden, for: .navigationBar)
+            // Barre posée sur la page d'accueil du parcours seulement : dans le
+            // NavigationStack, donc absente des écrans poussés par-dessus.
+            // En feuille (onglet nil), il n'y a pas de barre du tout.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let onglet, let espaceSelection {
+                    TabBarView(ongletChoisi: onglet, espaceSelection: espaceSelection)
+                }
+            }
         }
         .environment(\.colorScheme, .dark)
     }
 }
 
 #Preview {
-    RevoirSouvenirsView()
+    @Previewable @State var onglet: Onglet = .carnet
+    @Previewable @Namespace var espace
+
+    RevoirSouvenirsView(onglet: $onglet, espaceSelection: espace)
         .modelContainer(Souvenir.apercu)
 }

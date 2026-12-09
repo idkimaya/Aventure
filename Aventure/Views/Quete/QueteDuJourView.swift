@@ -104,8 +104,6 @@ struct QueteDuJourView: View {
                         BienJoueView(quete: quete, chemin: $chemin)
                     }
                 }
-                // Les écrans poussés ne sont pas cachés par la tab bar
-                .placePourTabBar()
             }
         }
         .tint(Color("menthe"))  // bouton retour en vert menthe

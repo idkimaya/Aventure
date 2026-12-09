@@ -207,8 +207,24 @@ struct BandesIntro: View {
 #Preview("Introduction complète") {
     ApercuIntroduction()
         .preferredColorScheme(.dark)
-        .modelContainer(for: [Quete.self, Aventurier.self, Souvenir.self],
-                        inMemory: true)
+        .modelContainer(BaseApercu.partagee)
+}
+
+// Une base en mémoire, remplie avec les données d'exemple, pour les aperçus.
+// AventureApp remplit la vraie base dans son init() ; les aperçus, eux, ne
+// passent pas par là : sans ça, le Carnet s'affiche vide (« 1 / 0 », aucune carte).
+@MainActor
+enum BaseApercu {
+    static let partagee: ModelContainer = {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try! ModelContainer(for: Quete.self, Aventurier.self, Souvenir.self,
+                                            configurations: configuration)
+        let contexte = container.mainContext
+        for quete in Quete.exemples() { contexte.insert(quete) }
+        contexte.insert(Aventurier.exemple())
+        Souvenir.chargerExemples(dans: contexte)
+        return container
+    }()
 }
 
 // Reproduit le branchement d'AventureApp, mais avec une variable locale :

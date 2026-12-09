@@ -95,7 +95,6 @@ struct AventurierView: View {
                         
                         NavigationLink {
                             ReglageView()
-                                .placePourTabBar()
                         } label: {
                             ReglageIconView(icone: "shield", titre: "Réglages et confidentialité")
                         }
