@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Le nom affiché sous l'icône (le projet, lui, s'appelle toujours « Aventure ») -->
+	<key>CFBundleDisplayName</key>
+	<string>Glitch</string>
 	<!-- La musique de la quête continue quand le téléphone est verrouillé -->
 	<key>UIBackgroundModes</key>
 	<array>

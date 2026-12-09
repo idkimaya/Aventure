@@ -142,7 +142,7 @@ struct ReglageView: View {
         // Les réglages (AppStorage) reviennent à leur valeur de départ.
         // « souvenirsExemplesCharges » reste : sinon les souvenirs d'exemple reviendraient.
         let cles = ["explicationSpatialeVue", "explicationCognitiveVue",
-                    "musiqueReposActive", "vibrations", "dureeQuete"]
+                    "musiqueReposActive", "vibrations", "dureeQuete", "bienvenueVue"]
         for cle in cles {
             UserDefaults.standard.removeObject(forKey: cle)
         }

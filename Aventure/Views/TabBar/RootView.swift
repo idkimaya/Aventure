@@ -43,6 +43,9 @@ struct RootView: View {
     // avec le clavier et recouvre le texte qu'on est en train d'écrire
     @State private var clavierVisible = false
 
+    // false = l'écran de bienvenue n'a pas encore été vu (premier lancement)
+    @AppStorage("bienvenueVue") private var bienvenueVue = false
+
     var body: some View {
         page
             .environment(\.hauteurTabBar, clavierVisible ? 0 : hauteurTabBar)
@@ -67,6 +70,11 @@ struct RootView: View {
             .background { MusiqueDeRepos() }
             // Une fois pour toute l'app : sheets et barres de navigation restent sombres.
             .preferredColorScheme(.dark)
+            // Les écrans de bienvenue, une seule fois : « Continuer » (2e écran) les ferme pour de bon
+            .fullScreenCover(isPresented: Binding(get: { !bienvenueVue },
+                                                  set: { if !$0 { bienvenueVue = true } })) {
+                ParcoursBienvenue { bienvenueVue = true }
+            }
     }
 
     // La barre est posée UNE seule fois, ici, au-dessus de toutes les pages :

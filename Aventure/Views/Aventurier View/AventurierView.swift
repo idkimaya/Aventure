@@ -38,18 +38,17 @@ struct AventurierView: View {
                     
                     
                     HStack(spacing: 16) {
-                        Circle()
-                            .fill(Color.carteGlitch)
+                        // La photo de l'aventurier (déjà recadrée sur le visage dans les Assets)
+                        Image("photoAventurier")
+                            .resizable()
+                            .scaledToFill()
                             .frame(width: 72, height: 72)
+                            .clipShape(Circle())
                             .overlay(Circle().stroke(Color.menthe, lineWidth: 2))
-                            .overlay(
-                                Image(systemName: "person")
-                                    .font(.title)
-                                    .foregroundStyle(Color.menthe)
-                            )
+                            .accessibilityLabel("Photo de Mathieu")
                         
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Ton aventure")
+                            Text("Mathieu")
                                 .font(.headline)
                                 .foregroundStyle(.white)
                             Text("En exploration depuis le 2 octobre")
