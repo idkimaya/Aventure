@@ -36,8 +36,30 @@ struct RootView: View {
     // à l'autre. Une seule identité d'animation pour toute l'app.
     @Namespace private var espaceSelection
 
+    // La hauteur de la barre, mesurée, pour que les écrans poussés lui laissent la place
+    @State private var hauteurTabBar: CGFloat = 0
+
+    // true = le clavier est ouvert : la barre se cache, sinon elle remonte
+    // avec le clavier et recouvre le texte qu'on est en train d'écrire
+    @State private var clavierVisible = false
+
     var body: some View {
         page
+            .environment(\.hauteurTabBar, clavierVisible ? 0 : hauteurTabBar)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !clavierVisible {
+                    TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                            hauteurTabBar = $0
+                        }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                clavierVisible = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                clavierVisible = false
+            }
             // Après le safeAreaInset, pour couvrir aussi la zone sous la barre.
             .background(Color("fondGlitch").ignoresSafeArea())
             // La musique de repos, ici et pas sur l'écran repos : elle continue
@@ -47,16 +69,59 @@ struct RootView: View {
             .preferredColorScheme(.dark)
     }
 
-    // La barre est posée par chaque page principale, en haut de son NavigationStack.
-    // Résultat : elle reste sur les trois pages principales et disparaît sur les
-    // écrans poussés (détail d'une quête, page d'un souvenir…).
-    @ViewBuilder
+    // La barre est posée UNE seule fois, ici, au-dessus de toutes les pages :
+    // elle reste visible sur les écrans de détail (qui lui laissent la place
+    // avec .placePourTabBar()) et se cache quand le clavier est ouvert.
+    //
+    // Les 3 pages restent en vie (empilées, seule celle de l'onglet est visible) :
+    // avec un simple switch, changer d'onglet détruisait la page, et une quête
+    // en cours (chrono, écran « Bien joué ») était perdue en revenant.
     private var page: some View {
-        switch onglet {
+        ZStack {
+            ForEach(Onglet.allCases) { unOnglet in
+                vue(de: unOnglet)
+                    .opacity(unOnglet == onglet ? 1 : 0)
+                    .allowsHitTesting(unOnglet == onglet)
+                    .accessibilityHidden(unOnglet != onglet)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func vue(de unOnglet: Onglet) -> some View {
+        switch unOnglet {
         case .quete:      QueteDuJourView(onglet: $onglet, espaceSelection: espaceSelection)
         case .carnet:     RevoirSouvenirsView(onglet: $onglet, espaceSelection: espaceSelection)
         case .aventurier: AventurierView(onglet: $onglet, espaceSelection: espaceSelection)
         }
+    }
+}
+
+// MARK: - La place laissée à la barre
+
+// La safeAreaInset ci-dessus ne descend pas jusqu'aux écrans poussés
+// dans un NavigationStack (détail d'une quête, page d'un souvenir…) :
+// sans rien faire, la barre cache le bas de ces écrans.
+// Ces écrans réservent donc eux-mêmes la hauteur de la barre avec .placePourTabBar().
+extension EnvironmentValues {
+    @Entry var hauteurTabBar: CGFloat = 0
+}
+
+private struct PlacePourTabBar: ViewModifier {
+    @Environment(\.hauteurTabBar) private var hauteurTabBar
+
+    func body(content: Content) -> some View {
+        // + un petit espace, pour que les boutons du bas ne touchent pas la barre
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: hauteurTabBar + 16)
+        }
+    }
+}
+
+extension View {
+    // À mettre sur un écran poussé dans un NavigationStack, pour que la tab bar ne cache rien
+    func placePourTabBar() -> some View {
+        modifier(PlacePourTabBar())
     }
 }
 

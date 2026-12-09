@@ -12,7 +12,7 @@ import SwiftData
 // Les écrans du parcours Quête, dans l'ordre où on les ouvre
 enum EtapeQuete: Hashable {
     case detail(Quete)
-    case exploration(Quete)
+    case exploration(Quete, duree: Int)   // la durée choisie sur l'écran Détail
     case bienJoue(Quete)
 }
 
@@ -43,10 +43,15 @@ struct QueteDuJourView: View {
     // Le profil de l'utilisateur (il n'y en a qu'un)
     private var aventurier: Aventurier? { aventuriers.first }
 
-    // Les 2 quêtes de la semaine = celles du niveau de l'aventurier
+    // Les 2 quêtes de la semaine = celles du niveau de l'aventurier.
+    // Il n'y a des quêtes que jusqu'au niveau 5 (alors qu'il y a 10 titres) :
+    // au-delà, on repart au début (niveau 6 → quêtes du niveau 1, 7 → 2…),
+    // sinon la page restait vide et l'app était bloquée pour toujours.
     private var quetesDeLaSemaine: [Quete] {
         let niveau = aventurier?.niveau ?? 1
-        let duNiveau = quetes.filter { $0.niveau == niveau }
+        let dernierNiveau = max(quetes.map(\.niveau).max() ?? 1, 1)
+        let niveauDesQuetes = (niveau - 1) % dernierNiveau + 1
+        let duNiveau = quetes.filter { $0.niveau == niveauDesQuetes }
         // la spatiale à gauche, la cognitive à droite
         return duNiveau.sorted { $0.type == .spatiale && $1.type == .cognitive }
     }
@@ -81,14 +86,10 @@ struct QueteDuJourView: View {
                         }
                         .padding(20)
                     }
-                    .background(Color("fondGlitch"))
+                    .fondAvecGlitch()
                 }
             }
-            // La barre est posée sur la page d'accueil du parcours seulement :
-            // dans le NavigationStack, donc absente des écrans poussés par-dessus.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                TabBarView(ongletChoisi: $onglet, espaceSelection: espaceSelection)
-            }
+            // La tab bar n'est pas posée ici : RootView la dessine une seule fois pour toute l'app.
             // Le titre sert au bouton retour de l'écran Détail (« ‹ Quête du jour »),
             // mais la barre du haut reste cachée sur cette page
             .navigationTitle("Quête du jour")
@@ -98,8 +99,8 @@ struct QueteDuJourView: View {
                     switch etape {
                     case .detail(let quete):
                         QueteDetailView(quete: quete, chemin: $chemin)
-                    case .exploration(let quete):
-                        ExplorationView(quete: quete, chemin: $chemin)
+                    case .exploration(let quete, let duree):
+                        ExplorationView(quete: quete, duree: duree, chemin: $chemin)
                     case .bienJoue(let quete):
                         BienJoueView(quete: quete, chemin: $chemin)
                     }
@@ -111,16 +112,16 @@ struct QueteDuJourView: View {
         .sheet(item: $typeAExpliquer) { type in
             ExplicationTypeQueteView(type: type)
         }
-        .task { remplirSiVide() }
+        // Au lancement, et dès que la base se vide (« Supprimer mon compte ») :
+        // la page reste en vie quand on change d'onglet, donc .task seul ne suffirait pas
+        .task(id: quetes.isEmpty || aventuriers.isEmpty) { remplirSiVide() }
     }
 
     // MARK: - Les morceaux de la page
 
     private var enTete: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Quête du jour")
-                .font(.largeTitle.bold())
-                .foregroundStyle(.white)
+            TitreGlitch(texte: "Quête du jour")
             Text("Une quête spatiale et une quête cognitive par semaine. Choisis celle qui t'appelle.")
                 .foregroundStyle(.white.opacity(0.7))
         }

@@ -20,20 +20,14 @@ struct ReglageView: View {
     @State private var afficherPolitique = false //pour le sheet
     
     @Environment(\.modelContext) private var context
-    @Query private var profils: [Aventurier]
+    @Environment(\.dismiss) private var retour
     @State private var afficherAlerteSuppression = false
     //pour supp le compte
     
     var body: some View {
         ZStack{
-            Color.fondGlitch
-                .ignoresSafeArea()
-            
             VStack(alignment: .leading, spacing: 24){
-                Text("Réglages")
-                    .font(.largeTitle)
-                    .bold()
-                    .foregroundStyle(.white)
+                TitreGlitch(texte: "Réglages")
                 Text("[ notifications ]")
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(Color.menthe)
@@ -99,12 +93,13 @@ struct ReglageView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .overlay { Capsule().stroke(.red.opacity(0.8)) }
-                    }.alert("Voulez vous vraiment supprimer votre compte ?", isPresented: $afficherAlerteSuppression) {
+                    }.alert("Veux-tu vraiment supprimer ton compte ?", isPresented: $afficherAlerteSuppression) {
                         Button("Annuler", role: .cancel) {}
                         Button("Confirmer", role: .destructive) {
+                            supprimerLeCompte()
                         }
                     } message: {
-                        Text("Tes données sont effacées.")
+                        Text("Tes quêtes, ton niveau et tes souvenirs seront effacés. C'est définitif.")
                     }.padding()
                     
                     Spacer()
@@ -124,6 +119,35 @@ struct ReglageView: View {
                     PolitiqueConfidentialiteView()
                 }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .fondAvecGlitch()
+    }
+
+    // Efface tout ce que l'app a enregistré : souvenirs (photos comprises), quêtes, profil,
+    // et les réglages gardés dans le téléphone. La page Quête recrée les quêtes et un
+    // profil neuf (niveau 1) dès que la base est vide (remplirSiVide).
+    private func supprimerLeCompte() {
+        // Un par un plutôt que delete(model:) : les @Query des autres pages se mettent à jour
+        for souvenir in (try? context.fetch(FetchDescriptor<Souvenir>())) ?? [] {
+            context.delete(souvenir)
+        }
+        for quete in (try? context.fetch(FetchDescriptor<Quete>())) ?? [] {
+            context.delete(quete)
+        }
+        for profil in (try? context.fetch(FetchDescriptor<Aventurier>())) ?? [] {
+            context.delete(profil)
+        }
+        try? context.save()
+
+        // Les réglages (AppStorage) reviennent à leur valeur de départ.
+        // « souvenirsExemplesCharges » reste : sinon les souvenirs d'exemple reviendraient.
+        let cles = ["explicationSpatialeVue", "explicationCognitiveVue",
+                    "musiqueReposActive", "vibrations", "dureeQuete"]
+        for cle in cles {
+            UserDefaults.standard.removeObject(forKey: cle)
+        }
+
+        retour()
     }
 }
 

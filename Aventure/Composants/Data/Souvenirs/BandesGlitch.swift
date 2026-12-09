@@ -15,7 +15,8 @@ struct BandesGlitch: View {
         // Les deux bandes du haut restent au-dessus du titre et du bouton fermer
         (y: 0.018, x: 0.60, largeur: 0.35, couleur: .menthe),
         (y: 0.03, x: 0.70, largeur: 0.18, couleur: .bug),
-        (y: 0.14, x: 0.00, largeur: 0.25, couleur: .bug),
+        // Collée au bord droit : à gauche, elle barrait le sous-titre de Quête du jour
+        (y: 0.14, x: 0.78, largeur: 0.22, couleur: .bug),
         (y: 0.88, x: 0.05, largeur: 0.35, couleur: .menthe),
         (y: 0.895, x: 0.15, largeur: 0.15, couleur: .bug),
         (y: 0.93, x: 0.65, largeur: 0.35, couleur: .menthe),
@@ -33,6 +34,19 @@ struct BandesGlitch: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+// Le fond de la DA : couleur sombre + bandes glitch.
+// À mettre sur chaque écran : .fondAvecGlitch()
+extension View {
+    func fondAvecGlitch() -> some View {
+        background {
+            ZStack {
+                Color.fondGlitch.ignoresSafeArea()
+                BandesGlitch()
+            }
+        }
     }
 }
 

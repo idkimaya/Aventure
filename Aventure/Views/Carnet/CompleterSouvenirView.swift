@@ -34,7 +34,25 @@ struct CompleterSouvenirView: View {
     @State private var selectionGalerie: PhotosPickerItem?
     @State private var brouillonPhoto: Data?
 
+    // Pour revenir à la liste après la suppression
+    @Environment(\.dismiss) private var retour
+
+    // true = l'alerte « Supprimer ce souvenir ? » est affichée
+    @State private var confirmerSuppression = false
+
+    // true = le souvenir vient d'être supprimé : on n'affiche plus rien de lui
+    // (lire un souvenir supprimé de SwiftData peut faire planter l'app)
+    @State private var estSupprime = false
+
     var body: some View {
+        if estSupprime {
+            Color.fondGlitch.ignoresSafeArea()
+        } else {
+            contenu
+        }
+    }
+
+    private var contenu: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 // La photo dans un cadre de taille FIXE (225 × 300, format portrait 3:4
@@ -68,9 +86,7 @@ struct CompleterSouvenirView: View {
                     .frame(maxWidth: .infinity)
                 }
 
-                Text(souvenir.titre)
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(.white)
+                TitreGlitch(texte: souvenir.titre, surUneLigne: false)
 
                 Text("\(souvenir.ville) · \(souvenir.dateTexte)")
                     .font(.subheadline.bold())
@@ -93,13 +109,28 @@ struct CompleterSouvenirView: View {
                     Text(souvenir.texte)
                         .foregroundStyle(.white)
                 }
+
+                // Supprimer le souvenir (seulement en lecture, pour ne pas le toucher par erreur en écrivant)
+                if !enModification {
+                    Button(role: .destructive) {
+                        confirmerSuppression = true
+                    } label: {
+                        Label("Supprimer ce souvenir", systemImage: "trash")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .overlay { Capsule().stroke(.red.opacity(0.6)) }
+                    }
+                    .padding(.top, 24)
+                }
             }
             // Toute la largeur de l'écran, même quand le texte est court
             // (sinon la page devient une colonne étroite avec du noir sur les côtés)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .background(.fondGlitch)
+        .fondAvecGlitch()
         // Pendant la modification, pas de flèche retour : on choisit Annuler ou Enregistrer
         .navigationBarBackButtonHidden(enModification)
         .toolbar {
@@ -140,6 +171,12 @@ struct CompleterSouvenirView: View {
                 commencerModification()
             }
         }
+        .alert("Supprimer ce souvenir ?", isPresented: $confirmerSuppression) {
+            Button("Annuler", role: .cancel) {}
+            Button("Supprimer", role: .destructive) { supprimerLeSouvenir() }
+        } message: {
+            Text("Le texte et la photo seront effacés. C'est définitif.")
+        }
         // Quand on choisit une photo dans la galerie, on la charge dans le brouillon
         .onChange(of: selectionGalerie) { _, choix in
             Task {
@@ -158,6 +195,14 @@ struct CompleterSouvenirView: View {
             return souvenir.image
         }
         return nil
+    }
+
+    // Efface le souvenir de SwiftData, puis revient à la liste
+    func supprimerLeSouvenir() {
+        estSupprime = true          // d'abord : la page ne lit plus le souvenir
+        contexte.delete(souvenir)
+        try? contexte.save()
+        retour()
     }
 
     // Copie le texte du souvenir dans le brouillon, puis passe en mode modification

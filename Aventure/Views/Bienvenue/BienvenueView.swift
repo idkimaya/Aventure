@@ -18,8 +18,14 @@ struct BienvenueView: View {
     var actionTerminer: () -> Void = {}
 
     var body: some View {
-        NavigationStack {
-            ZStack {
+        
+        ZStack {
+            Color("fondGlitch")
+                .ignoresSafeArea()
+            BandesGlitch()
+
+            VStack(alignment: .leading, spacing: 0) {
+                
                 ZStack {
                     Color("fondGlitch")
                     // Les bandes du haut sont masquées : le titre « GLITCH » est

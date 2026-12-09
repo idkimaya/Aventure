@@ -89,21 +89,30 @@ extension Souvenir {
              texte: "J'ai vu un chat à paris c'est trop bien ;)"),
 ] }
 
-    // Ajoute les exemples dans la base, seulement si elle n'a encore aucun souvenir
-    static func chargerExemples(dans context: ModelContext) {
+    // Ajoute les exemples dans la base, une seule fois dans la vie de l'app
+    // (au tout premier lancement). Sans ce drapeau, les exemples reviendraient
+    // après « Supprimer mon compte », dès que la base est vide.
+    static func chargerExemples(dans context: ModelContext,
+                                reglages: UserDefaults = .standard) {
+        let cle = "souvenirsExemplesCharges"
+        guard !reglages.bool(forKey: cle) else { return }
         let nombre = (try? context.fetchCount(FetchDescriptor<Souvenir>())) ?? 0
         if nombre == 0 {
             for souvenir in exemples() {
                 context.insert(souvenir)
             }
         }
+        reglages.set(true, forKey: cle)
     }
 
     // Une base temporaire (en mémoire) remplie avec les exemples, pour les #Preview
     @MainActor static let apercu: ModelContainer = {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try! ModelContainer(for: Souvenir.self, configurations: config)
-        chargerExemples(dans: container.mainContext)
+        // Directement, sans le drapeau « une seule fois » : l'aperçu doit toujours avoir ses exemples
+        for souvenir in exemples() {
+            container.mainContext.insert(souvenir)
+        }
         return container
     }()
 }

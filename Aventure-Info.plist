@@ -7,5 +7,8 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<!-- « Enregistrer l'image » du badge (FeuilleRecompense) : sans ce texte, l'app plante -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Pour enregistrer tes badges de récompense dans tes photos.</string>
 </dict>
 </plist>

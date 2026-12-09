@@ -108,7 +108,7 @@ struct AccueilReposView: View {
             .padding(.trailing, 24)
             .padding(.top, 8)
         }
-        .background(.fondGlitch)
+        .fondAvecGlitch()
         // Les souvenirs s'ouvrent par-dessus ; on ferme avec la croix ou en glissant vers le bas
         .sheet(isPresented: $montrerSouvenirs) {
             RevoirSouvenirsView()

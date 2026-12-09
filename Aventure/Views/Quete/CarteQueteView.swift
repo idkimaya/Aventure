@@ -14,16 +14,11 @@ struct CarteQueteView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Étiquette du type : « spatiale » en vert, « cognitive » en bleu
-            Text(quete.type.rawValue)
-                .font(.caption.monospaced())
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(quete.type == .spatiale ? Color("menthe") : Color.indigo.opacity(0.4),
-                            in: Capsule())
-                .foregroundStyle(quete.type == .spatiale ? Color("fondGlitch") : .white)
+            // Étiquette du type : « Spatiale » en vert, « Cognitive » en violet
+            EtiquetteTypeQuete(type: quete.type)
 
-            Image(systemName: quete.icone)
+            // L'icône du type : une carte (spatiale) ou un cerveau (cognitive)
+            Image(systemName: quete.type.iconeExplication)
                 .font(.title3)
                 .foregroundStyle(Color("menthe"))
 
@@ -39,10 +34,6 @@ struct CarteQueteView: View {
                 Label("Faite", systemImage: "checkmark.circle.fill")
                     .font(.caption.bold())
                     .foregroundStyle(Color("menthe"))
-            } else {
-                Text("\(quete.duree) min · \(quete.disponibles) dispo")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.6))
             }
         }
         .padding(14)
@@ -56,6 +47,20 @@ struct CarteQueteView: View {
         }
         // Une quête faite est grisée
         .opacity(quete.faiteCetteSemaine ? 0.5 : 1)
+    }
+}
+
+// L'étiquette « Spatiale » / « Cognitive » (cartes et page d'explication)
+struct EtiquetteTypeQuete: View {
+    let type: TypeQuete
+
+    var body: some View {
+        Text(type.rawValue.capitalized)
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(type == .spatiale ? Color("menthe") : Color.indigo, in: Capsule())
+            .foregroundStyle(type == .spatiale ? Color("fondGlitch") : .white)
     }
 }
 
