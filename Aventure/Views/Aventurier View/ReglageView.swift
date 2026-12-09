@@ -17,12 +17,12 @@ struct ReglageView: View {
     @Environment(\.scenePhase) private var scenePhase
     //pour les acces au reglages du tel
     
-    @State private var afficherPolitique = false //pour le sheet 
+    @State private var afficherPolitique = false //pour le sheet
     
     @Environment(\.modelContext) private var context
     @Query private var profils: [Aventurier]
     @State private var afficherAlerteSuppression = false
-        //pour supp le compte
+    //pour supp le compte
     
     var body: some View {
         ZStack{
@@ -30,7 +30,7 @@ struct ReglageView: View {
                 .ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 24){
-                Text("Réglages") 
+                Text("Réglages")
                     .font(.largeTitle)
                     .bold()
                     .foregroundStyle(.white)
@@ -60,15 +60,15 @@ struct ReglageView: View {
                             .foregroundStyle(.menthe)
                         
                         VStack(spacing: 0) {
-//                            Button {
-//                               
-//                            } label: {
-//                                ReglageLigneView(
-//                                    icon: "bell",
-//                                    tittle: "Notifications",
-//                                    valeur: vm.statutNotifications
-//                                )
-//                            }
+                            //                            Button {
+                            //
+                            //                            } label: {
+                            //                                ReglageLigneView(
+                            //                                    icon: "bell",
+                            //                                    tittle: "Notifications",
+                            //                                    valeur: vm.statutNotifications
+                            //                                )
+                            //                            }
                             
                             Divider().background(Color.white.opacity(0.1)).padding(.horizontal, 14)
                             
@@ -80,7 +80,7 @@ struct ReglageView: View {
                             Divider().background(Color.white.opacity(0.1)).padding(.horizontal, 14)
                             
                             Button {
-                                
+                                afficherPolitique = true
                             } label: {
                                 ReglageLigneView(icon: "doc.text", tittle: "Politique de confidentialité")
                             }
@@ -109,18 +109,20 @@ struct ReglageView: View {
                     
                     Spacer()
                     
-                   
+                    
                 }
             }.padding()
-            .onAppear {
-                vm.verifierPhotos()
-            }
-            .onChange(of: scenePhase) { _, nouvellePhase in
-                if nouvellePhase == .active {
+                .onAppear {
                     vm.verifierPhotos()
                 }
-            }
-            
+                .onChange(of: scenePhase) { _, nouvellePhase in
+                    if nouvellePhase == .active {
+                        vm.verifierPhotos()
+                    }
+                }
+                .sheet(isPresented: $afficherPolitique) {
+                    PolitiqueConfidentialiteView()
+                }
         }
     }
 }
