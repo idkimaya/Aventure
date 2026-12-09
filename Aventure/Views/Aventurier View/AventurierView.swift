@@ -83,8 +83,6 @@ struct AventurierView: View {
                         //                            ReglageIconView(icone: "heart", titre: "Mes préférences")
                         //                        }
                         
-                        Divider().overlay(Color.white.opacity(0.1))
-                        
                         NavigationLink {
                             ProgressionView()
                         } label: {
